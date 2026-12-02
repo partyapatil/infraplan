@@ -193,22 +193,28 @@ export default function HeroSection() {
       {/* ============================================================
           BACKGROUND
       ============================================================ */}
+{/* ============================================================
+    BACKGROUND
+============================================================ */}
 
-      {!isFullscreen && (
-        <>
-       <div
-  className="absolute inset-0 z-0 bg-white"
-  style={{
-    backgroundImage: `url("${blueprintBg}")`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat",
-  }}
-/>
+{!isFullscreen && (
+  <>
+    <div
+      className="absolute inset-0 z-0 bg-white"
+      style={{
+        backgroundImage: `url("${blueprintBg}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    />
 
-          <div className="absolute inset-0 z-[1] bg-gradient-to-r from-white/10 via-white/5 to-white/10" />
-        </>
-      )}
+    {/* Mobile dark overlay */}
+<div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/65 via-slate-950/45 to-slate-950/10 md:hidden" />
+    {/* Desktop overlay - preserve existing appearance */}
+    <div className="absolute inset-0 z-[1] hidden bg-gradient-to-r from-white/10 via-white/5 to-white/10 md:block" />
+  </>
+)}
 
       {/* ============================================================
           MAIN CONTAINER
@@ -249,41 +255,30 @@ export default function HeroSection() {
               LEFT CONTENT
           ============================================================ */}
 
-          {!isFullscreen && (
-            <div className="max-w-3xl">
-              {/* Badge */}
+          {/* ============================================================
+    LEFT CONTENT
+============================================================ */}
 
-            
+{!isFullscreen && (
+  <div className="relative z-10 max-w-3xl">
 
-              {/* Heading */}
-<h1 className="text-balance text-4xl font-bold leading-tight tracking-tight text-slate-950 drop-shadow-sm sm:text-5xl lg:text-[3.5rem]">
-  Plan, Model, Construct and Manage{" "}
-  <span className="bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
-    Water
-  </span>{" "}
-  <span className="bg-gradient-to-r from-indigo-600 to-purple-500 bg-clip-text text-transparent">
-    Infrastructure
-  </span>
-</h1>
+    {/* Heading */}
+    <h1 className="text-balance text-3xl font-bold leading-[1.2] tracking-tight text-white drop-shadow-lg sm:text-4xl md:text-slate-950 md:text-5xl md:leading-tight lg:text-[3.5rem]">
 
+      Plan, Model, Construct and Manage{" "}
 
-              {/* CTA */}
+      <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent md:from-blue-600 md:to-blue-400">
+        Water
+      </span>{" "}
 
-              {/* <div className="mt-8 flex flex-wrap gap-4">
-                <button
-                  type="button"
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-8 py-3.5 text-sm font-medium text-white shadow-lg shadow-blue-600/25 transition-all duration-300 hover:scale-105 hover:from-blue-800 hover:to-indigo-800 hover:shadow-blue-600/40"
-                >
-                  Explore Solutions
+      <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent md:from-indigo-600 md:to-purple-500">
+        Infrastructure
+      </span>
 
-                  <ChevronRight
-                    size={16}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </button>
-              </div> */}
-            </div>
-          )}
+    </h1>
+
+  </div>
+)}
 
           {/* ============================================================
               VIDEO CONTAINER

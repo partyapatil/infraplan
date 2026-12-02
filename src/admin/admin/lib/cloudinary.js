@@ -73,32 +73,20 @@ const uploadAssetToCloudinary = async (
    ============================================================ */
 
 export const uploadToCloudinary = async (
-  file
+  file,
+  folder = "infraplan/projects"
 ) => {
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-  ];
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
   if (!allowedTypes.includes(file.type)) {
-    throw new Error(
-      "Only JPG, PNG and WEBP images are allowed."
-    );
+    throw new Error("Only JPG, PNG and WEBP images are allowed.");
   }
 
   if (file.size > 10 * 1024 * 1024) {
-    throw new Error(
-      "Image must be smaller than 10 MB."
-    );
+    throw new Error("Image must be smaller than 10 MB.");
   }
 
-  return uploadAssetToCloudinary(
-    file,
-    IMAGE_UPLOAD_PRESET,
-    "image",
-    "infraplan/projects"
-  );
+  return uploadAssetToCloudinary(file, IMAGE_UPLOAD_PRESET, "image", folder);
 };
 
 
@@ -143,5 +131,19 @@ export const uploadVideoToCloudinary = async (file) => {
     IMAGE_UPLOAD_PRESET,
     "video", // resource type: video, not image
     "infraplan/projects"
+  );
+};
+
+
+
+export const uploadPosterRender = async (blob) => {
+  if (blob.size > 10 * 1024 * 1024) {
+    throw new Error("Rendered poster is larger than 10 MB.");
+  }
+  return uploadAssetToCloudinary(
+    blob,
+    IMAGE_UPLOAD_PRESET,
+    "image",
+    "infraplan/posters/rendered"
   );
 };

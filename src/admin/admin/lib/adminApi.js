@@ -1,10 +1,4 @@
-// ============================================================
-// ADMIN API
-// - Auth: mock (swap later)
-// - Projects / Publications: mock (swap later)
-// - Categories / SubCategories: REAL .NET API
-// - Uploads: mock (swap later)
-// ============================================================
+import Adminurl from "../../../config/apiConfig";
 
 const K = {
   projects: "adm_projects",
@@ -12,8 +6,8 @@ const K = {
   token: "adm_token",
 };
 
-const BASE_URL = "https://staging.infraplan.co.in/api";
-export default BASE_URL;
+const BASE_URL = `${Adminurl}/api`;
+// export default BASE_URL;
 // ------------------------------------------------------------
 // localStorage helpers (mock stores)
 // ------------------------------------------------------------
@@ -268,9 +262,8 @@ save: ({ id, title, categoryId, subCategoryId, description, imagePaths, posterIm
   remove: (id) => request(`/project/Delete/${id}`, { method: "DELETE" }), // TODO: confirm
 };
 
-// ============================================================
-// REAL API: Project
-// ============================================================
+
+// ignore this  we are not using this 
 const FILE_BASE = "https://staging.infraplan.co.in:7052";
 
 // "/uploads/projects/x.jpg" -> full URL. Leaves data:/http URLs untouched.
@@ -286,3 +279,44 @@ export async function uploadPdf(file) {
 
   return wait({ url: "#", name: file.name, size: file.size, type: file.type }, 500);
 }
+
+
+
+
+const parsePoster = (p) => ({
+  ...p,
+  data: typeof p.data === "string" ? JSON.parse(p.data) : p.data,
+});
+
+export const postersApi = {
+  // summary only (no data blob)
+  list: async () => {
+    const list = toArray(await request("/poster"));
+    return [...list].sort(
+      (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+    );
+  },
+
+  getById: async (id) => {
+    const json = await request(`/poster/${id}`);
+    const p = json?.result ?? json;
+    return parsePoster(p);
+  },
+
+  save: ({ id, title, template, scale, date, renderedImageUrl, data }) => {
+    const body = {
+      title,
+      template,
+      scale,
+      date,
+      renderedImageUrl,
+      schemaVersion: 1,
+      data: JSON.stringify(data), // backend stores it as a string
+    };
+    return id
+      ? request("/poster/Update", { method: "PUT", body: JSON.stringify({ id, ...body }) })
+      : request("/poster/Insert", { method: "POST", body: JSON.stringify(body) });
+  },
+
+  remove: (id) => request(`/poster/Delete/${id}`, { method: "DELETE" }),
+};

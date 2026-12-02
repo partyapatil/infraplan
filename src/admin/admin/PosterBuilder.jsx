@@ -9,8 +9,9 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react";
-import { toBlob, toJpeg,toPng } from "html-to-image";
+import { toBlob, toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { uploadPosterRender } from "../admin/lib/cloudinary"; // adjust path
 /* ============================================================
    POSTER BUILDER
 
@@ -1044,7 +1045,15 @@ function BlockEditor({ id, data, api, measure, children }) {
    MAIN
    ============================================================ */
 export default function PosterBuilder({ className = "h-full", initialData, onSave, onUploadImage, onBack }) {
-  const [data, setData] = useState(initialData ?? emptyData);
+const [data, setData] = useState(() =>
+  initialData
+    ? {
+        ...emptyData,
+        ...initialData,
+        blocks: { ...makeBlocks(), ...initialData.blocks },
+      }
+    : emptyData
+);
   const [saving, setSaving] = useState(false);
   const [scale, setScale] = useState(0.5);
   const [warnings, setWarnings] = useState([]);
@@ -1269,27 +1278,54 @@ const exportPng = async () => {
 
 const savePoster = async () => {
   if (!posterRef.current || saving || !onSave) return;
+
+  // 1. Block save while uploads are unfinished or a blob: URL slipped in
+  const bad = Object.values(data.blocks)
+    .flatMap((b) => b.items)
+    .some((it) => !it.src || it.src.startsWith("blob:"));
+  if (bad) {
+    alert("Some images are not uploaded yet. Please wait or re-add them.");
+    return;
+  }
+  if (!data.name.trim()) {
+    alert("Please enter a project name.");
+    return;
+  }
+
   setSaving(true);
-  setExporting(true);
+  setExporting(true); // hides empty dashed boxes in the render
   let restore = () => {};
   try {
     await waitForPoster();
     restore = swapBrokenImages(posterRef.current);
 
-    const thumbnail = await toJpeg(posterRef.current, {
+    // 2. Render the poster as a JPEG blob (2x for sharpness)
+    const blob = await toBlob(posterRef.current, {
       width: W,
       height: H,
-      pixelRatio: 0.25,
-      quality: 0.7,
+      pixelRatio: 2,
       cacheBust: true,
       backgroundColor: "#ffffff",
+      type: "image/jpeg",
+      quality: 0.9,
     });
+    if (!blob) throw new Error("Failed to render the poster image.");
 
-    restore(); // restore before the async save
+    restore();
     restore = () => {};
     setExporting(false);
 
-    await onSave({ title: data.name, template: data.template, data, thumbnail });
+    // 3. Upload the render, then save everything
+    const { url } = await uploadPosterRender(blob);
+
+    await onSave({
+      title: data.name.trim(),
+      template: data.template,
+      scale: data.scale,
+      date: data.date,
+      renderedImageUrl: url,
+      data,
+    });
   } catch (err) {
     console.error("Save failed:", err);
     alert(`Save failed: ${err?.message || "Unknown error"}`);
