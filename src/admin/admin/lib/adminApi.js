@@ -282,25 +282,25 @@ export async function uploadPdf(file) {
 
 
 
-
-const parsePoster = (p) => ({
-  ...p,
-  data: typeof p.data === "string" ? JSON.parse(p.data) : p.data,
-});
+const parsePoster = (p) => {
+  let data = p?.data;
+  if (typeof data === "string") {
+    try { data = data ? JSON.parse(data) : null; } catch { data = null; }
+  }
+  return { ...p, data };
+};
 
 export const postersApi = {
-  // summary only (no data blob)
+  // list returns data: "" (summary only)
   list: async () => {
     const list = toArray(await request("/poster"));
-    return [...list].sort(
-      (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
-    );
+    // createdOn is 0001-01-01 on every row, so it can't be used to sort
+    return [...list].reverse(); // assumes the API returns oldest first
   },
 
   getById: async (id) => {
     const json = await request(`/poster/${id}`);
-    const p = json?.result ?? json;
-    return parsePoster(p);
+    return parsePoster(json?.result ?? json);
   },
 
   save: ({ id, title, template, scale, date, renderedImageUrl, data }) => {
@@ -311,12 +311,12 @@ export const postersApi = {
       date,
       renderedImageUrl,
       schemaVersion: 1,
-      data: JSON.stringify(data), // backend stores it as a string
+      data: JSON.stringify(data),
     };
     return id
-      ? request("/poster/Update", { method: "PUT", body: JSON.stringify({ id, ...body }) })
-      : request("/poster/Insert", { method: "POST", body: JSON.stringify(body) });
+      ? request(`/poster/${id}`, { method: "PUT", body: JSON.stringify({ id, ...body }) })
+      : request("/poster", { method: "POST", body: JSON.stringify(body) });
   },
 
-  remove: (id) => request(`/poster/Delete/${id}`, { method: "DELETE" }),
+  remove: (id) => request(`/poster/${id}`, { method: "DELETE" }),
 };

@@ -10,9 +10,8 @@ import {
   CalendarDays,
   LayoutTemplate,
 } from "lucide-react";
-
-import { posterApi } from "../src/admin/admin/lib/posterApi";
-import { Confirm, EmptyState, inputCls } from "././admin/admin/AdminUI";
+import { postersApi } from "./admin/admin/lib/adminApi";
+import { Confirm, EmptyState, inputCls } from "./admin/admin/AdminUI";
 
 export default function AdminPosters() {
   const [posters, setPosters] = useState([]);
@@ -21,13 +20,18 @@ export default function AdminPosters() {
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = async () => {
-    try {
-      setPosters(await posterApi.list());
-    } finally {
-      setLoading(false);
-    }
-  };
+const [error, setError] = useState("");
+
+const load = async () => {
+  try {
+    setError("");
+    setPosters(await postersApi.list());
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     load();
@@ -41,16 +45,18 @@ export default function AdminPosters() {
     [posters, q]
   );
 
-  const confirmDelete = async () => {
-    setDeleting(true);
-    try {
-      await posterApi.remove(toDelete.id);
-      setToDelete(null);
-      await load();
-    } finally {
-      setDeleting(false);
-    }
-  };
+const confirmDelete = async () => {
+  setDeleting(true);
+  try {
+    await postersApi.remove(toDelete.id);
+    setToDelete(null);
+    await load();
+  } catch (err) {
+    alert(`Delete failed: ${err.message}`);
+  } finally {
+    setDeleting(false);
+  }
+};
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -82,6 +88,11 @@ export default function AdminPosters() {
           New poster
         </Link>
       </div>
+      {error && (
+  <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+    Failed to load posters: {error}
+  </p>
+)}
 
       {/* Summary */}
       {/* <div className="mb-5 grid shrink-0 grid-cols-2 gap-3">
@@ -148,7 +159,7 @@ export default function AdminPosters() {
             />
           </div>
         </div>
-
+        
         {/* Scrollable List */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
 
@@ -192,19 +203,20 @@ export default function AdminPosters() {
                   className="group flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/20 hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-4"
                 >
                   {/* Thumbnail */}
-                  <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-[76px] sm:w-28">
-                    {p.thumbnail ? (
-                      <img
-                        src={p.thumbnail}
-                        alt={p.title || "Poster"}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-slate-300">
-                        <ImageIcon size={28} strokeWidth={1.5} />
-                      </div>
-                    )}
-                  </div>
+             {/* Thumbnail */}
+<div className="relative h-36 w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-[76px] sm:w-28">
+  {p.renderedImageUrl ? (
+    <img
+      src={p.renderedImageUrl.replace("/upload/", "/upload/w_300,q_auto/")}
+      alt={p.title || "Poster"}
+      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+    />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center text-slate-300">
+      <ImageIcon size={28} strokeWidth={1.5} />
+    </div>
+  )}
+</div>
 
                   {/* Poster Details */}
                   <div className="min-w-0 flex-1">
@@ -229,12 +241,8 @@ export default function AdminPosters() {
 
                     <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-400">
                       <CalendarDays size={13} />
-                      <span>
-                        Updated{" "}
-                        {p.updatedAt
-                          ? new Date(p.updatedAt).toLocaleString()
-                          : "Recently"}
-                      </span>
+                      <span>{p.scale} · {p.date}</span>
+
                     </div>
                   </div>
 
