@@ -248,15 +248,44 @@ export const projectsApi = {
     return Array.isArray(json) ? json : json?.result ?? [];
   },
 
-save: ({ id, title, categoryId, subCategoryId, description, imagePaths, posterImagePaths, videoPath }) =>
+save: ({
+  id,
+  title,
+  categoryId,
+  subCategoryId,
+  description,
+  projectDate,
+  imagePaths,
+  posterImagePaths,
+  videoPath,
+}) =>
   id
     ? request("/project/Update", {
         method: "PUT",
-        body: JSON.stringify({ id, title, categoryId, subCategoryId, description, imagePaths, posterImagePaths, videoPath }),
+        body: JSON.stringify({
+          id,
+          title,
+          categoryId,
+          subCategoryId,
+          description,
+          projectDate,
+          imagePaths,
+          posterImagePaths,
+          videoPath,
+        }),
       })
     : request("/project/Insert", {
         method: "POST",
-        body: JSON.stringify({ title, categoryId, subCategoryId, description, imagePaths, posterImagePaths, videoPath }),
+        body: JSON.stringify({
+          title,
+          categoryId,
+          subCategoryId,
+          description,
+          projectDate,
+          imagePaths,
+          posterImagePaths,
+          videoPath,
+        }),
       }),
 
   remove: (id) => request(`/project/Delete/${id}`, { method: "DELETE" }), // TODO: confirm
@@ -319,4 +348,29 @@ export const postersApi = {
   },
 
   remove: (id) => request(`/poster/${id}`, { method: "DELETE" }),
+};
+
+
+
+
+// ============================================================
+// REAL API: Job openings
+// ============================================================
+export const jobsApi = {
+  list: async () => toArray(await request("/admin/careers/jobs")),
+
+  save: ({
+    id, title, department, location, type, experience,
+    summary, responsibilities, requirements, isActive,
+  }) => {
+    const body = {
+      title, department, location, type, experience,
+      summary, responsibilities, requirements, isActive,
+    };
+    return id
+      ? request(`/admin/careers/jobs/${id}`, { method: "PUT", body: JSON.stringify({ id, ...body }) })
+      : request("/admin/careers/jobs", { method: "POST", body: JSON.stringify(body) });
+  },
+
+  remove: (id) => request(`/admin/careers/jobs/${id}`, { method: "DELETE" }),
 };

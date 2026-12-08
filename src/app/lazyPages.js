@@ -15,6 +15,7 @@ export const PublicationsPage = lazy(() => import("../pages/Publicationspage"));
 export const SalesPartnerPage = lazy(() => import("../pages/Salespartnerpage"));
 export const PhysicalModelStudiesPage = lazy(() => import("../pages/PhysicalModelStudiesPage"));
 export const ProjectPostersPage = lazy(() => import("../pages/ProjectPostersPage"));
+export const Careers = lazy(() => import("../pages/Careers"));
 export const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 
 /* ---------- Admin ---------- */
@@ -25,3 +26,4 @@ export const AdminPublications = lazy(() => import("../admin/admin/AdminPublicat
 export const AdminMasters = lazy(() => import("../admin/admin/AdminMasters"));
 export const AdminPosters = lazy(() => import("../AdminPosters"));
 export const AdminPosterEditor = lazy(() => import("../admin/admin/AdminPosterEditor"));
+export const AdminJobs = lazy(() => import("../admin/admin/AdminJobs"));

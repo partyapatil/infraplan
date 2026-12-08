@@ -47,6 +47,10 @@ const navItems = [
     path: "/toolbox",
   },
   {
+    label: "Careers",
+    path: "/careers",
+  },
+  {
     label: "Admin",
     path: "/admin",
   },

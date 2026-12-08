@@ -358,6 +358,9 @@ const [form, setForm] = useState({
   title: initial?.title ?? "",
   categoryId: initial?.categoryId ?? "",
   subCategoryId: initial?.subCategoryId ?? "",
+    projectDate: initial?.projectDate
+    ? initial.projectDate.slice(0, 7)
+    : "",
   description: initial?.description ?? "",
   imagePaths: initial?.imagePaths ?? [],
   posterImagePaths: initial?.posterImagePaths ?? [],   // NEW
@@ -478,14 +481,21 @@ form.imagePaths.forEach((url, index) => {
   console.log("Starts with quote:", url.startsWith('"'));
   console.log("Ends with quote:", url.endsWith('"'));
 });
-      await onSave({
-        ...form,
-          subCategoryId: form.subCategoryId || null, 
-        title: form.title.trim(),
-        description: form.description.trim(),
-        imagePaths: form.imagePaths,
-        videoPath: form.videoPath || null,
-      });
+console.log("PROJECT DATE:", form.projectDate);
+  await onSave({
+  ...form,
+  subCategoryId: form.subCategoryId || null,
+  title: form.title.trim(),
+  description: form.description.trim(),
+
+  projectDate: form.projectDate
+    ? new Date(`${form.projectDate}-01T00:00:00.000Z`).toISOString()
+    : null,
+
+  imagePaths: form.imagePaths,
+  posterImagePaths: form.posterImagePaths,
+  videoPath: form.videoPath || null,
+});
     } catch (err) {
       setErrors({
         api: err?.message || "Failed to save project.",
@@ -514,7 +524,18 @@ form.imagePaths.forEach((url, index) => {
             Enter the basic information for this project.
           </p>
         </div>
-
+{/* Project Date */}
+<Field
+  label="Project Month & Year"
+  error={errors.projectDate}
+>
+  <input
+    type="month"
+    value={form.projectDate}
+    onChange={set("projectDate")}
+    className={inputCls}
+  />
+</Field>
         <div className="space-y-5">
           {/* Title */}
           <Field

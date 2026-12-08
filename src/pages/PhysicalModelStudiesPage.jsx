@@ -18,8 +18,6 @@ import { Link } from "react-router-dom";
 import API_BASE from "../config/apiConfig";
 
 import trenchWeir3 from "../assets/physicalModelImages/trench-weir/second.png";
-import namBeng1 from "../assets/1.png";
-import upperIntake1 from "../assets/physicalModelImages/upper-intake-structure/1.png";
 // import upperIntake1 from "../assets/physicalModelImages/upper-intake-structure/1.png";
 const c="https://res.cloudinary.com/ddpunpqre/image/upload/v1791528941/infraplan/projects/j48afemc2ju0ltuchooy.png"
 const b =
@@ -461,89 +459,92 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
         </div>
       </button>
 
-      <Collapse open={open}>
-        <div className="border-t border-slate-200/80 p-4 sm:p-6">
-          {sub.description &&
-            (() => {
-              const { purpose, application } = parseDescription(
-                sub.description,
-              );
-              const hasBoth = purpose && application;
+  <Collapse open={open}>
+  <div className="border-t border-slate-200/80 p-4 sm:p-6">
+    {sub.description &&
+      (() => {
+        const { purpose, application } = parseDescription(sub.description);
 
-              return (
-                <div className="mb-6 flex flex-col gap-4">
-                  {purpose && (
-                    <div className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50/60 p-5 ring-1 ring-blue-100 transition-shadow hover:shadow-md hover:shadow-blue-100/50">
-                      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-blue-100/40 blur-2xl transition-opacity group-hover:opacity-80" />
-                      <div className="relative">
-                        <div className="mb-3 flex items-center gap-2.5">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/10 ring-1 ring-blue-600/20">
-                            <svg
-                              className="h-4 w-4 text-blue-600"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M13 10V3L4 14h7v7l9-11h-7z"
-                              />
-                            </svg>
-                          </div>
-                          <h4 className="text-sm font-semibold tracking-wide text-slate-900">
-                            Purpose
-                          </h4>
-                        </div>
-                        <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                          {purpose}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {application && (
-                    <div className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5 ring-1 ring-emerald-100 transition-shadow hover:shadow-md hover:shadow-emerald-100/50">
-                      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-emerald-100/40 blur-2xl transition-opacity group-hover:opacity-80" />
-                      <div className="relative">
-                        <div className="mb-3 flex items-center gap-2.5">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600/10 ring-1 ring-emerald-600/20">
-                            <svg
-                              className="h-4 w-4 text-emerald-600"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                          </div>
-                          <h4 className="text-sm font-semibold tracking-wide text-slate-900">
-                            Application
-                          </h4>
-                        </div>
-                        <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                          {application}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+        return (
+          <div className="mb-6 flex flex-col gap-4">
+            {purpose && (
+              <section className="group relative overflow-hidden rounded-2xl border border-blue-100/80 bg-blue-50/40 p-5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/70 hover:shadow-md hover:shadow-blue-500/5 sm:p-6">
+                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-transparent" />
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100">
+                    <svg
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"
+                      />
+                    </svg>
+                  </span>
+                  <div>
+                    <h4 className="text-base font-semibold text-slate-900">
+                      Purpose
+                    </h4>
+                    <p className="text-xs font-medium uppercase tracking-wider text-blue-600/80">
+                      Why it exists
+                    </p>
+                  </div>
                 </div>
-              );
-            })()}
+                <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
+                  {purpose}
+                </p>
+              </section>
+            )}
 
-          <div className="flex flex-col gap-5">
-            {sub.projects.map((project) => (
-              <ProjectRow key={project.id} project={project} />
-            ))}
+            {application && (
+              <section className="group relative overflow-hidden rounded-2xl border border-emerald-100/80 bg-emerald-50/40 p-5 transition-all duration-200 hover:border-emerald-200 hover:bg-emerald-50/70 hover:shadow-md hover:shadow-emerald-500/5 sm:p-6">
+                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-transparent" />
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+                    <svg
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  </span>
+                  <div>
+                    <h4 className="text-base font-semibold text-slate-900">
+                      Application
+                    </h4>
+                    <p className="text-xs font-medium uppercase tracking-wider text-emerald-600/80">
+                      Where it's used
+                    </p>
+                  </div>
+                </div>
+                <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
+                  {application}
+                </p>
+              </section>
+            )}
           </div>
-        </div>
-      </Collapse>
+        );
+      })()}
+
+    <div className="flex flex-col gap-5">
+      {sub.projects.map((project) => (
+        <ProjectRow key={project.id} project={project} />
+      ))}
+    </div>
+  </div>
+</Collapse>
     </div>
   );
 }

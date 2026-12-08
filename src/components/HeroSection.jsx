@@ -15,7 +15,8 @@ import {
 
 import blueprintBg from "../assets/h4.jpg";
 // import blueprintBg from "../assets/engineering-blueprint-bg.png";
-const heroVideo2 = "https://res.cloudinary.com/ddpunpqre/video/upload/v1791607793/hydrolicVideo_pqzp6r.mp4";
+const heroVideo2 = "https://res.cloudinary.com/mf9dwa3m/video/upload/v1796212786/r936y02dbsbpy5fkgrwy.mp4";
+// const heroVideo2 = "https://res.cloudinary.com/ddpunpqre/video/upload/v1791607793/hydrolicVideo_pqzp6r.mp4";
 export default function HeroSection() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);

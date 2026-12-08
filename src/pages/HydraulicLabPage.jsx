@@ -19,7 +19,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/lab2.jpg";
+import lab1 from "../assets/hyd2.png";
 
 const last4 =
   "https://res.cloudinary.com/ddpunpqre/image/upload/f_auto,q_auto,w_1600/v1792996868/last4_c7xo75_2_lahfuj.jpg";
