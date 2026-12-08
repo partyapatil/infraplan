@@ -8,9 +8,12 @@ import RouteError from "../components/common/RouteError";
 import {
   HomePage, AboutPage, ContractorsPage, HydraulicLabPage, ToolBox, ContactPage,
   PublicationsPage, SalesPartnerPage, PhysicalModelStudiesPage, ProjectPostersPage,
-  NotFoundPage, AdminLayout, AdminLogin, AdminProjects, AdminPublications,
-  AdminMasters, AdminPosters, AdminPosterEditor,
+  NotFoundPage,Careers, AdminLayout, AdminLogin, AdminProjects, AdminPublications,
+  AdminMasters, AdminPosters, AdminPosterEditor,Contactform
 } from "./lazyPages";
+import AdminJobs from "../admin/admin/AdminJobs";
+// import ContactSection from "../pages/ContactSection";
+import ContactSection from "../pages/ContactPage";
 
 /** Wrap a lazy element so every route shows a fallback while its chunk loads. */
 const withSuspense = (element) => (
@@ -28,12 +31,14 @@ const router = createBrowserRouter([
       { path: "/hydrolic", element: withSuspense(<HydraulicLabPage />) },
       { path: "/toolbox", element: withSuspense(<ToolBox />) },
       { path: "/contact", element: withSuspense(<ContactPage />) },
+      { path: "/contactform", element: withSuspense(<Contactform />) },
+      
       { path: "/publications", element: withSuspense(<PublicationsPage />) },
       { path: "/hydrolicpublications", element: withSuspense(<PublicationsPage />) },
       { path: "/sales", element: withSuspense(<SalesPartnerPage />) },
       { path: "/physical-model-studies", element: withSuspense(<PhysicalModelStudiesPage />) },
       { path: "/project-posters/:id", element: withSuspense(<ProjectPostersPage />) },
-
+{ path: "/careers", element: withSuspense(<Careers />) },
       // Any unknown URL -> 404 (keeps Header/Footer)
       { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
@@ -55,6 +60,7 @@ const router = createBrowserRouter([
       { path: "publications", element: withSuspense(<AdminPublications />) },
       { path: "masters", element: withSuspense(<AdminMasters />) },
       { path: "posters", element: withSuspense(<AdminPosters />) },
+      { path: "jobs", element: withSuspense(<AdminJobs />) },
       { path: "posters/new", element: withSuspense(<AdminPosterEditor />) },
       { path: "posters/:id/edit", element: withSuspense(<AdminPosterEditor />) },
     ],

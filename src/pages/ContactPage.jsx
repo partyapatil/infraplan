@@ -1,16 +1,8 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   ArrowRight,
-  CheckCircle,
-  Clock,
-  FileText,
   MapPin,
-
-  Sparkles,
-  UploadCloud,
-  X,
   Handshake,
   Users2,
   MessageSquare,
@@ -34,12 +26,12 @@ const navigatorOptions = [
     externalUrl:
       "https://docs.google.com/forms/d/e/1FAIpQLSexXju1RCKBUXc4xa5eruc_wrpLK6HlpoM1xj4XQKvq3WX-fw/viewform?usp=send_form",
   },
-  {
-    icon: Handshake,
-    title: "Sales Partner",
-    description: "Join the AquaBill / Sigma ToolBox partner network.",
-    navigateTo: "/sales",
-  },
+  // {
+  //   icon: Handshake,
+  //   title: "Sales Partner",
+  //   description: "Join the AquaBill / Sigma ToolBox partner network.",
+  //   navigateTo: "/sales",
+  // },
 ];
 
 const locations = [
@@ -120,7 +112,7 @@ function NavigatorSection() {
           Let's help you navigate your next
         </h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
           {navigatorOptions.map((option) => {
             const Icon = option.icon;
             return (

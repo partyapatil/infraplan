@@ -10,15 +10,16 @@ import {
   Menu,
   X,
   LayoutTemplate,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { auth } from "./lib/adminApi";
-
+// import AdminJobs from "./AdminJobs";
 const links = [
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
   { to: "/admin/publications", label: "Publications", icon: BookOpen },
   { to: "/admin/masters", label: "Masters", icon: GraduationCap },
-    { to: "/admin/posters", label: "Posters", icon: LayoutTemplate },
-
+  { to: "/admin/posters", label: "Posters", icon: LayoutTemplate },
+  { to: "/admin/jobs", label: "Jobs", icon: BriefcaseBusiness },
 ];
 
 function NavItems({ onNavigate }) {
