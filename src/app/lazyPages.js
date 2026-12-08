@@ -28,4 +28,3 @@ export const AdminMasters = lazy(() => import("../admin/admin/AdminMasters"));
 export const AdminPosters = lazy(() => import("../AdminPosters"));
 export const AdminPosterEditor = lazy(() => import("../admin/admin/AdminPosterEditor"));
 export const AdminJobs = lazy(() => import("../admin/admin/AdminJobs"));
-export const AdminJobs = lazy(() => import("../admin/admin/AdminJobs"));
