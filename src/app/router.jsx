@@ -39,6 +39,7 @@ const router = createBrowserRouter([
       { path: "/physical-model-studies", element: withSuspense(<PhysicalModelStudiesPage />) },
       { path: "/project-posters/:id", element: withSuspense(<ProjectPostersPage />) },
 { path: "/careers", element: withSuspense(<Careers />) },
+{ path: "/careers", element: withSuspense(<Careers />) },
       // Any unknown URL -> 404 (keeps Header/Footer)
       { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
@@ -60,6 +61,7 @@ const router = createBrowserRouter([
       { path: "publications", element: withSuspense(<AdminPublications />) },
       { path: "masters", element: withSuspense(<AdminMasters />) },
       { path: "posters", element: withSuspense(<AdminPosters />) },
+      { path: "jobs", element: withSuspense(<AdminJobs />) },
       { path: "jobs", element: withSuspense(<AdminJobs />) },
       { path: "posters/new", element: withSuspense(<AdminPosterEditor />) },
       { path: "posters/:id/edit", element: withSuspense(<AdminPosterEditor />) },
