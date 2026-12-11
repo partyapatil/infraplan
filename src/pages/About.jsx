@@ -10,7 +10,9 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import aboutPage from "../assets/ab1.png";
+import aboutPage from "../assets/ab5.png";
+// import lab1 from "../assets/lab5.png";
+
 import ProjectMapSection from "../components/ProjectMapSection";
 
 export default function AboutPage() {

@@ -19,13 +19,12 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/hyd2.png";
+import lab1 from "../assets/over5.png";
 
 const last4 =
   "https://res.cloudinary.com/ddpunpqre/image/upload/f_auto,q_auto,w_1600/v1792996868/last4_c7xo75_2_lahfuj.jpg";
 
-import ProjectMapSection from "../components/ProjectMapSection";
-// remove this line:
+import ProjectsMapSection from "../pages/ProjectsMapPage";// remove this line:
 // import heroVideo from "../assets/videos/hydrolicVideo.mp4";
 
 // add this instead:
@@ -320,14 +319,14 @@ export default function HydraulicLabPage() {
         {/* <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/70 via-white/30 to-transparent" /> */}
 
         {/* Bottom fade */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/40 to-transparent" />
+        {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/40 to-transparent" /> */}
 
         {/* Main content */}
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-8 md:flex-row lg:gap-12">
           {/* Left content */}
           <div className="relative w-full min-w-0 md:w-[48%] md:flex-none lg:w-[46%]">
             {/* Text glow */}
-            <div className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[2.5rem] bg-white/50 blur-2xl" />
+            {/* <div className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[2.5rem] bg-white/50 blur-2xl" /> */}
 
             {/* Badge */}
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50/90 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-blue-700 shadow-sm backdrop-blur-sm">
@@ -953,7 +952,7 @@ className="group/btn mt-7 inline-flex w-full max-w-xs items-center justify-cente
         </div>
       </section>
 
-      <ProjectMapSection />
+      <ProjectsMapSection />
       {/* Footer - Consistent with other pages */}
 
       {/* Animation Styles */}

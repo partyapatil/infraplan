@@ -32,7 +32,7 @@ const verticals = [
     href: "/hydrolic",
   },
   {
-    title: "SigmaToolBox",
+    title: "Aquaentra",
     desc: "Online toolsets for managing drinking water supply pipe networks.",
     img: toolboxImage,
     icon: Droplets,

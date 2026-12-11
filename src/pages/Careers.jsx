@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { jobsApi } from "../admin/admin/lib/adminApi";
-import heroimg from "../../src/assets/car.jpg";
+import heroimg from "../../src/assets/c1.png";
 /* ------------------------------------------------------------------ */
 /*  EDIT THIS SECTION ONLY — everything below renders from this data   */
 /* ------------------------------------------------------------------ */

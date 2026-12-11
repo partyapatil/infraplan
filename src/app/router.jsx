@@ -14,6 +14,7 @@ import {
 import AdminJobs from "../admin/admin/AdminJobs";
 // import ContactSection from "../pages/ContactSection";
 import ContactSection from "../pages/ContactPage";
+import ProjectsMapPage from "../pages/ProjectsMapPage";
 
 /** Wrap a lazy element so every route shows a fallback while its chunk loads. */
 const withSuspense = (element) => (
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
 { path: "/careers", element: withSuspense(<Careers />) },
 { path: "/careers", element: withSuspense(<Careers />) },
       // Any unknown URL -> 404 (keeps Header/Footer)
+      { path: "/projects-map", element: <ProjectsMapPage /> },
       { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
   },

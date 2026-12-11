@@ -13,9 +13,11 @@ import {
   Images,
   Play,
   X,
+  CalendarDays,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import API_BASE from "../config/apiConfig";
+import aboutPage from "../assets/show3.png";
 
 import trenchWeir3 from "../assets/physicalModelImages/trench-weir/second.png";
 // import upperIntake1 from "../assets/physicalModelImages/upper-intake-structure/1.png";
@@ -92,6 +94,8 @@ function buildModelCategories(projects, categories, subCategories) {
         images: (p.imagePaths ?? []).map(fileUrl),
         posters: (p.posterImagePaths ?? []).map(fileUrl),
         video: p.videoPath ? fileUrl(p.videoPath) : "",
+        projectDate: p.projectDate,
+
       });
     });
 
@@ -102,6 +106,7 @@ function buildModelCategories(projects, categories, subCategories) {
       description: cat.description ?? "",
       icon: ICONS[index % ICONS.length],
       subCategories: [...subsMap.values()],
+      projectDate: cat.projectDate,
     };
   }).filter(cat => cat.subCategories.length > 0); // Optional: hide categories with 0 projects
 }
@@ -247,6 +252,17 @@ return (
    PROJECT ROW
 ============================================================ */
 import { createPortal } from "react-dom";
+const formatProjectDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return date.toLocaleDateString("en-IN", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC", // avoids off-by-one month for dates stored as UTC midnight
+  });
+};
 
 function VideoModal({ src, title, onClose }) {
   useEffect(() => {
@@ -302,6 +318,9 @@ const ProjectRow = memo(function ProjectRow({ project }) {
   const hasPosters = project.posters?.length > 0;
   const hasVideo = !!project.video;
   const hasActions = hasVideo || hasPosters;
+    const projectDateLabel = formatProjectDate(project.projectDate);
+    console.log(project,"kkkk")
+
 return (
   <>
     <article className="group relative rounded-2xl border border-slate-200 bg-white transition-colors duration-200 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-200/50">
@@ -361,6 +380,13 @@ return (
               <Layers3 size={13} />
               Hydraulic Model Study
             </span>
+
+            {projectDateLabel && (
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays size={13} />
+                <time dateTime={project.projectDate}>{projectDateLabel}</time>
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -401,6 +427,8 @@ function Collapse({ open, children }) {
 ============================================================ */
 
 function SubCategoryAccordion({ sub, index, open, onToggle }) {
+
+  console.log("sub",sub)
   return (
     <div
       className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
@@ -490,9 +518,9 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
                     <h4 className="text-base font-semibold text-slate-900">
                       Purpose
                     </h4>
-                    <p className="text-xs font-medium uppercase tracking-wider text-blue-600/80">
+                    {/* <p className="text-xs font-medium uppercase tracking-wider text-blue-600/80">
                       Why it exists
-                    </p>
+                    </p> */}
                   </div>
                 </div>
                 <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
@@ -524,9 +552,9 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
                     <h4 className="text-base font-semibold text-slate-900">
                       Application
                     </h4>
-                    <p className="text-xs font-medium uppercase tracking-wider text-emerald-600/80">
+                    {/* <p className="text-xs font-medium uppercase tracking-wider text-emerald-600/80">
                       Where it's used
-                    </p>
+                    </p> */}
                   </div>
                 </div>
                 <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
@@ -669,27 +697,27 @@ function Hero() {
     <section className="relative overflow-hidden bg-slate-950">
       {" "}
       {/* Background collage */}{" "}
-      <div className="grid grid-cols-1 sm:grid-cols-3">
-        {" "}
-        {collageImages.map((src, index) => (
-          <div
-            key={index}
-            className="relative h-[180px] overflow-hidden sm:h-[260px] lg:h-[340px]"
-          >
-            {" "}
-            <img
-              src={src}
-              alt=""
-              fetchPriority={index === 0 ? "high" : "auto"}
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-              className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-slate-950/55" />
-            {/* <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-transparent to-slate-950/80" /> */}
-          </div>
-        ))}
-      </div>
+  <div className="relative h-[180px] overflow-hidden sm:h-[260px] lg:h-[340px]">
+  <img
+    src={aboutPage}
+    alt=""
+    fetchPriority="high"
+    loading="eager"
+    decoding="async"
+    className="h-full w-full object-cover"
+  />
+<div className="relative h-[180px] overflow-hidden sm:h-[260px] lg:h-[340px]">
+  <img
+    src={aboutPage}
+    alt=""
+    fetchPriority="high"
+    loading="eager"
+    decoding="async"
+    className="h-full w-full object-cover"
+  />
+  <div className="absolute inset-0 bg-slate-950/30" />
+</div>
+</div>
       {/* Center overlay */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 text-center">
         <div className="max-w-3xl">

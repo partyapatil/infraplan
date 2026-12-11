@@ -525,6 +525,8 @@ console.log("PROJECT DATE:", form.projectDate);
           </p>
         </div>
 {/* Project Date */}
+        <div className="mb-5">
+
 <Field
   label="Project Month & Year"
   error={errors.projectDate}
@@ -536,7 +538,8 @@ console.log("PROJECT DATE:", form.projectDate);
     className={inputCls}
   />
 </Field>
-        <div className="space-y-5">
+</div>
+        <div className="space-y-5 mt-2">
           {/* Title */}
           <Field
             label="Project Title"
