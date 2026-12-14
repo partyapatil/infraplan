@@ -506,50 +506,50 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
       <Collapse open={open}>
         <div className="border-t border-slate-200/80 p-4 sm:p-6">
           {/* Purpose & Application */}
-          {(purpose || application) && (
-            <div className="mb-6 space-y-4">
-              {purpose && (
-                <section className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                    <Target size={17} strokeWidth={2} />
-                  </div>
+        {/* Purpose & Application */}
+{(purpose || application) && (
+  <div
+    className={`mb-6 grid overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs divide-y divide-slate-200/70 ${
+      purpose && application
+        ? "md:grid-cols-2 md:divide-x md:divide-y-0"
+        : "grid-cols-1"
+    }`}
+  >
+    {purpose && (
+      <section className="relative p-4 sm:p-5">
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-600/15">
+            <Target size={15} strokeWidth={2.3} />
+          </span>
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-blue-950">
+            Purpose
+          </h4>
+        </div>
 
-                  <div className="min-w-0 flex-1">
-                    <h4 className="mb-1 text-sm font-bold text-slate-900">
-                      Purpose
-                    </h4>
+        <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
+          {purpose}
+        </p>
+      </section>
+    )}
 
-                    <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-700">
-                      {purpose}
-                    </p>
-                  </div>
-                </section>
-              )}
+    {application && (
+      <section className="relative p-4 sm:p-5">
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-600/15">
+            <Building2 size={15} strokeWidth={2.3} />
+          </span>
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+            Application
+          </h4>
+        </div>
 
-              {purpose && application && (
-                <div className="border-t border-slate-200" />
-              )}
-
-              {application && (
-                <section className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <Building2 size={17} strokeWidth={2} />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h4 className="mb-1 text-sm font-bold text-slate-900">
-                      Application
-                    </h4>
-
-                    <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-700">
-                      {application}
-                    </p>
-                  </div>
-                </section>
-              )}
-            </div>
-          )}
-
+        <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
+          {application}
+        </p>
+      </section>
+    )}
+  </div>
+)}
           {/* Projects */}
           <div className="flex flex-col gap-5">
             {sub.projects.map((project) => (

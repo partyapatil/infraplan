@@ -32,7 +32,7 @@ import ProjectsMapSection from "../pages/ProjectsMapPage";// remove this line:
 // const heroVideo = "https://res.cloudinary.com/ddpunpqre/video/upload/v1791533589/COMP150MB_1_e2utgv.mp4";
 
 const heroVideo =
-  "https://res.cloudinary.com/mf9dwa3m/video/upload/v1796981133/acs5bubc50ae99aqvzak.mp4";
+  "https://res.cloudinary.com/mf9dwa3m/video/upload/v1797229501/pasokxwxh1ytbwqsb94t.mp4";
 
 const showcaseImages = [
   "https://res.cloudinary.com/ddpunpqre/image/upload/v1791528941/infraplan/projects/j48afemc2ju0ltuchooy.png",
