@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import {
   ChevronLeft,
@@ -14,6 +14,10 @@ import {
   Play,
   X,
   CalendarDays,
+  Building2,
+  Target,
+  ArrowRight,
+  Waves  
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import API_BASE from "../config/apiConfig";
@@ -312,98 +316,107 @@ function VideoModal({ src, title, onClose }) {
     document.body,
   );
 }
+
+
 const ProjectRow = memo(function ProjectRow({ project }) {
   const [videoOpen, setVideoOpen] = useState(false);
 
   const hasPosters = project.posters?.length > 0;
   const hasVideo = !!project.video;
   const hasActions = hasVideo || hasPosters;
-    const projectDateLabel = formatProjectDate(project.projectDate);
-    console.log(project,"kkkk")
 
-return (
-  <>
-    <article className="group relative rounded-2xl border border-slate-200 bg-white transition-colors duration-200 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-200/50">
-      <div className="flex flex-col lg:flex-row">
-        {/* Left: carousel */}
-        <ProjectCarousel images={project.images} title={project.title} />
+  const projectDateLabel = formatProjectDate(project.projectDate);
+  // Falls back to the old hardcoded label if the project has no type field
+  const studyLabel = project.studyType ?? "Hydraulic Model Study";
 
-        {/* Right: content */}
-        <div className="flex flex-1 flex-col justify-center p-5 sm:p-7 lg:p-8">
-          {/* Label */}
-          <div className="mb-3 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-600">
-              Project Study
-            </span>
-          </div>
+  return (
+    <>
+      <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:border-blue-200 hover:shadow-md hover:shadow-slate-200/60">
+        <div className="flex flex-col lg:flex-row">
+          {/* LEFT: IMAGE CAROUSEL */}
+          <ProjectCarousel images={project.images} title={project.title} />
 
-          {/* Title */}
-          <h3 className="text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
-            {project.title}
-          </h3>
-
-          {/* Description - Removed max-w-2xl here */}
-          <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-[15px]">
-            {project.description}
-          </p>
-
-          {/* Actions */}
-          {hasActions && (
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              {hasPosters && (
-                <Link
-                  to={`/project-posters/${project.id}`}
-                  className="group/btn inline-flex min-h-[44px] items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-300 hover:-translate-y-1 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl hover:shadow-blue-700/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
-                >
-                  <Images size={17} />
-                  View Details
-                </Link>
-              )}
-
-              {hasVideo && (
-                <button
-                  type="button"
-                  onClick={() => setVideoOpen(true)}
-                  className="group/btn inline-flex min-h-[44px] items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-300 hover:-translate-y-1 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl hover:shadow-blue-700/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
-                >
-                  <Play size={17} className="fill-current" />
-                  Watch Video
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Footer meta */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <Layers3 size={13} />
-              Hydraulic Model Study
-            </span>
-
-            {projectDateLabel && (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays size={13} />
-                <time dateTime={project.projectDate}>{projectDateLabel}</time>
+          {/* RIGHT: PROJECT INFORMATION */}
+          <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6 lg:p-7">
+            {/* CATEGORY */}
+            <div className="mb-3">
+              <span className="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                <Layers3 size={13} />
+                Project Study
               </span>
+            </div>
+
+            {/* TITLE */}
+            <h3 className="text-lg font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-blue-700 sm:text-xl lg:text-[22px]">
+              {project.title}
+            </h3>
+
+            {/* DESCRIPTION */}
+            {project.description && (
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
+                {project.description}
+              </p>
             )}
+
+            {/* ACTIONS */}
+            {hasActions && (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {hasPosters && (
+                  <Link
+                    to={`/project-posters/${project.id}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  >
+                    <Images size={16} />
+                    View Details
+                    <ArrowRight size={15} />
+                  </Link>
+                )}
+
+                {hasVideo && (
+                  <button
+                    type="button"
+                    onClick={() => setVideoOpen(true)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  >
+                    <Play size={15} />
+                    Watch Video
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* FOOTER */}
+            <div className="mt-auto pt-6">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <Waves size={14} className="text-slate-400" />
+                  {studyLabel}
+                </span>
+
+                {projectDateLabel && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={14} className="text-slate-400" />
+                    <time dateTime={project.projectDate}>
+                      {projectDateLabel}
+                    </time>
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </article>
 
-      {/* Left accent bar on hover */}
-    </article>
-
-    {/* Modal — portal, so it's not constrained by row layout */}
-    {videoOpen && (
-      <VideoModal
-        src={project.video}
-        title={project.title}
-        onClose={() => setVideoOpen(false)}
-      />
-    )}
-  </>
-);
+      {/* VIDEO MODAL */}
+      {videoOpen && (
+        <VideoModal
+          src={project.video}
+          title={project.title}
+          onClose={() => setVideoOpen(false)}
+        />
+      )}
+    </>
+  );
 });
 
 /* ============================================================
@@ -426,14 +439,19 @@ function Collapse({ open, children }) {
    SUB CATEGORY
 ============================================================ */
 
-function SubCategoryAccordion({ sub, index, open, onToggle }) {
 
-  console.log("sub",sub)
+
+function SubCategoryAccordion({ sub, index, open, onToggle }) {
+  const { purpose, application } = useMemo(
+    () => (sub.description ? parseDescription(sub.description) : {}),
+    [sub.description]
+  );
+
   return (
     <div
       className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
         open
-          ? "border-blue-200 bg-blue-50/30 shadow-sm"
+          ? "border-blue-200 bg-blue-50/20 shadow-sm"
           : "border-slate-200 bg-white hover:border-slate-300"
       }`}
     >
@@ -441,14 +459,14 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
         type="button"
         onClick={(e) => onToggle(e.currentTarget)}
         aria-expanded={open}
-        className="flex w-full items-center gap-4 p-4 text-left sm:p-5"
+        className="group/header flex w-full cursor-pointer items-center gap-3 p-4 text-left sm:gap-4 sm:p-5"
       >
         {/* Letter */}
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-all duration-300 ${
             open
-              ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-              : "bg-slate-100 text-slate-600"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
+              : "bg-slate-100 text-slate-600 group-hover/header:bg-blue-100 group-hover/header:text-blue-700"
           }`}
         >
           {letter(index)}
@@ -460,122 +478,90 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
             {sub.title}
           </h3>
 
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="text-xs text-slate-500">
-              {sub.projects.length}{" "}
-              {sub.projects.length === 1 ? "project" : "projects"}
-            </span>
-
-            <span className="h-1 w-1 rounded-full bg-slate-300" />
-
-            <span className="text-xs text-slate-400">View studies</span>
-          </div>
+          <span className="mt-1 block text-xs font-medium text-slate-500">
+            {sub.projects.length}{" "}
+            {sub.projects.length === 1 ? "project" : "projects"}
+          </span>
         </div>
 
-        {/* Chevron */}
-        <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-            open ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-400"
+        {/* Toggle */}
+        <span
+          className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 sm:px-4 sm:py-2 sm:text-sm ${
+            open
+              ? "border-blue-200 bg-blue-100 text-blue-700"
+              : "border-blue-200 text-blue-600 group-hover/header:bg-blue-600 group-hover/header:text-white"
           }`}
         >
+          {open ? "Hide" : "View"}
+          <span className="hidden sm:inline">studies</span>
           <ChevronDown
-            size={17}
+            size={16}
             className={`transition-transform duration-300 ${
               open ? "rotate-180" : ""
             }`}
           />
-        </div>
+        </span>
       </button>
 
-  <Collapse open={open}>
-  <div className="border-t border-slate-200/80 p-4 sm:p-6">
-    {sub.description &&
-      (() => {
-        const { purpose, application } = parseDescription(sub.description);
+      <Collapse open={open}>
+        <div className="border-t border-slate-200/80 p-4 sm:p-6">
+          {/* Purpose & Application */}
+          {(purpose || application) && (
+            <div className="mb-6 space-y-4">
+              {purpose && (
+                <section className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <Target size={17} strokeWidth={2} />
+                  </div>
 
-        return (
-          <div className="mb-6 flex flex-col gap-4">
-            {purpose && (
-              <section className="group relative overflow-hidden rounded-2xl border border-blue-100/80 bg-blue-50/40 p-5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/70 hover:shadow-md hover:shadow-blue-500/5 sm:p-6">
-                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-transparent" />
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100">
-                    <svg
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  </span>
-                  <div>
-                    <h4 className="text-base font-semibold text-slate-900">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="mb-1 text-sm font-bold text-slate-900">
                       Purpose
                     </h4>
-                    {/* <p className="text-xs font-medium uppercase tracking-wider text-blue-600/80">
-                      Why it exists
-                    </p> */}
-                  </div>
-                </div>
-                <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
-                  {purpose}
-                </p>
-              </section>
-            )}
 
-            {application && (
-              <section className="group relative overflow-hidden rounded-2xl border border-emerald-100/80 bg-emerald-50/40 p-5 transition-all duration-200 hover:border-emerald-200 hover:bg-emerald-50/70 hover:shadow-md hover:shadow-emerald-500/5 sm:p-6">
-                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-transparent" />
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
-                    <svg
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </span>
-                  <div>
-                    <h4 className="text-base font-semibold text-slate-900">
+                    <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-700">
+                      {purpose}
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {purpose && application && (
+                <div className="border-t border-slate-200" />
+              )}
+
+              {application && (
+                <section className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <Building2 size={17} strokeWidth={2} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h4 className="mb-1 text-sm font-bold text-slate-900">
                       Application
                     </h4>
-                    {/* <p className="text-xs font-medium uppercase tracking-wider text-emerald-600/80">
-                      Where it's used
-                    </p> */}
-                  </div>
-                </div>
-                <p className="whitespace-pre-line text-[17px] leading-7 text-slate-700">
-                  {application}
-                </p>
-              </section>
-            )}
-          </div>
-        );
-      })()}
 
-    <div className="flex flex-col gap-5">
-      {sub.projects.map((project) => (
-        <ProjectRow key={project.id} project={project} />
-      ))}
-    </div>
-  </div>
-</Collapse>
+                    <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-700">
+                      {application}
+                    </p>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+
+          {/* Projects */}
+          <div className="flex flex-col gap-5">
+            {sub.projects.map((project) => (
+              <ProjectRow key={project.id} project={project} />
+            ))}
+          </div>
+        </div>
+      </Collapse>
     </div>
   );
 }
+
 
 /* ============================================================
    MAIN CATEGORY

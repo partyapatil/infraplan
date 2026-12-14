@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import lab1 from "../assets/over5.png";
+import ProjectMapSection from "../components/ProjectMapSection";
 
 const last4 =
   "https://res.cloudinary.com/ddpunpqre/image/upload/f_auto,q_auto,w_1600/v1792996868/last4_c7xo75_2_lahfuj.jpg";
@@ -31,7 +32,7 @@ import ProjectsMapSection from "../pages/ProjectsMapPage";// remove this line:
 // const heroVideo = "https://res.cloudinary.com/ddpunpqre/video/upload/v1791533589/COMP150MB_1_e2utgv.mp4";
 
 const heroVideo =
-  "https://res.cloudinary.com/ddpunpqre/video/upload/f_auto/q_auto/v1791533589/COMP150MB_1_e2utgv.mp4";
+  "https://res.cloudinary.com/mf9dwa3m/video/upload/v1796981133/acs5bubc50ae99aqvzak.mp4";
 
 const showcaseImages = [
   "https://res.cloudinary.com/ddpunpqre/image/upload/v1791528941/infraplan/projects/j48afemc2ju0ltuchooy.png",
@@ -324,8 +325,7 @@ export default function HydraulicLabPage() {
         {/* Main content */}
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-8 md:flex-row lg:gap-12">
           {/* Left content */}
-          <div className="relative w-full min-w-0 md:w-[48%] md:flex-none lg:w-[46%]">
-            {/* Text glow */}
+<div className="relative w-full min-w-0 rounded-2xl bg-white/75 p-4 shadow-sm ring-1 ring-white/60 backdrop-blur-md md:w-[48%] md:flex-none md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0 md:backdrop-blur-none lg:w-[46%]">            {/* Text glow */}
             {/* <div className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[2.5rem] bg-white/50 blur-2xl" /> */}
 
             {/* Badge */}
@@ -335,7 +335,7 @@ export default function HydraulicLabPage() {
             </div>
 
             {/* Heading */}
-            <h1 className="mb-4 max-w-xl text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 sm:text-[2.75rem] md:text-[2.55rem] lg:text-[3.2rem] xl:text-[3.35rem]">
+            <h1 className="mb-4 max-w-xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem] md:text-[2.55rem] lg:text-[3.2rem] xl:text-[3.35rem]">
               InfraPlan{" "}
               <span className="bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 Hydraulic
@@ -952,7 +952,8 @@ className="group/btn mt-7 inline-flex w-full max-w-xs items-center justify-cente
         </div>
       </section>
 
-      <ProjectsMapSection />
+      {/* <ProjectsMapSection /> */}
+      <ProjectMapSection />
       {/* Footer - Consistent with other pages */}
 
       {/* Animation Styles */}

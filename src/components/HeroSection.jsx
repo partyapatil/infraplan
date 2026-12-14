@@ -211,8 +211,7 @@ export default function HeroSection() {
     />
 
     {/* Mobile dark overlay */}
-<div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/65 via-slate-950/45 to-slate-950/10 md:hidden" />
-    {/* Desktop overlay - preserve existing appearance */}
+<div className="absolute inset-0 z-[1] bg-gradient-to-br from-slate-950/65 via-slate-950/30 to-transparent md:hidden" />    {/* Desktop overlay - preserve existing appearance */}
     <div className="absolute inset-0 z-[1] hidden bg-gradient-to-r from-white/10 via-white/5 to-white/10 md:block" />
   </>
 )}
@@ -322,14 +321,13 @@ export default function HeroSection() {
                 VIDEO GRADIENT OVERLAY
             ============================================================ */}
 
-            <div
-              className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${
-                isFullscreen
-                  ? "from-black/70 via-transparent to-black/20"
-                  : "from-black/50 via-transparent to-transparent"
-              }`}
-            />
-
+           <div
+  className={`pointer-events-none absolute inset-0 ${
+    isFullscreen
+      ? "bg-gradient-to-t from-black/70 via-transparent to-black/20"
+      : "hidden bg-gradient-to-t from-black/50 via-transparent to-transparent md:block"
+  }`}
+/>
             {/* ============================================================
                 TOP LABEL
             ============================================================ */}
@@ -457,7 +455,7 @@ export default function HeroSection() {
             STATS GRID
         ============================================================ */}
 {!isFullscreen && (
-  <div className="relative mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-2 rounded-lg border border-slate-200/60 bg-white/80 p-3 shadow-md backdrop-blur-lg sm:grid-cols-4">
+<div className="relative mx-auto mt-8 hidden max-w-2xl grid-cols-2 gap-2 rounded-lg border border-slate-200/60 bg-white/80 p-3 shadow-md backdrop-blur-lg md:grid md:grid-cols-4">
     {stats.map((s) => {
       const Icon = s.icon;
 
