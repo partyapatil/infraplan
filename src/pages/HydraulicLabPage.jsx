@@ -19,7 +19,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/lab7.jpg";
+import lab1 from "../assets/lab4.jpg";
 
 import ProjectMapSection from "../components/ProjectMapSection";
 
