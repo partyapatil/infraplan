@@ -4,16 +4,13 @@ import Footer from "../../components/Footer";
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen bg-white text-slate-800 font-sans antialiased flex flex-col">
+    <div className="flex min-h-screen flex-col">
+      <ScrollRestoration />
       <Header />
-
       <main className="flex-1">
         <Outlet />
       </main>
-
       <Footer />
-            <ScrollRestoration />
-
     </div>
   );
 }

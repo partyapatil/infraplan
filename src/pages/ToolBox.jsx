@@ -10,7 +10,7 @@ export default function ToolBox() {
   const products = [
     {
       icon: Network,
-      name: "Aquaentra Network",
+      name: "Aquentra Network",
       tagline: "Drinking Water Network Planning, Design & Modelling",
       description:
         "Design, analyse, simulate, and optimize water distribution networks — for both new infrastructure development and the improvement of existing systems.",
@@ -26,7 +26,7 @@ export default function ToolBox() {
     },
     {
       icon: ReceiptText,
-      name: "Aquaentra Billing",
+      name: "Aquentra Billing",
       tagline: "Water Billing & Revenue Management System",
       description:
         "A comprehensive water tax and billing management system that automates billing operations, reduces manual work, and gives organizations clear visibility into revenue.",
@@ -69,7 +69,7 @@ export default function ToolBox() {
               <Droplets size={28} />
             </span>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Aquaentra
+              Aquentra
             </h1>
           </div>
 
@@ -150,7 +150,7 @@ export default function ToolBox() {
             </span>
           </div>
           <p className="text-xs text-slate-400">
-            © Aquaentra — Drinking Water Infrastructure Platform
+            © Aquentra — Drinking Water Infrastructure Platform
           </p>
         </div>
       </div>

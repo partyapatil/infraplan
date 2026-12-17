@@ -19,7 +19,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/over5.png";
+import lab1 from "../assets/lab7.png";
 import ProjectMapSection from "../components/ProjectMapSection";
 
 const last4 =

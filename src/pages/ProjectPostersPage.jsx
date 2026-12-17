@@ -155,6 +155,12 @@ export default function ProjectPostersPage() {
       cancelled = true;
     };
   }, [id]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [id]);
+const handleBack = () => {
+  navigate("/physical-model-studies");
+};
 
   const posters = (project?.posterImagePaths ?? []).map(fileUrl);
 
@@ -163,16 +169,16 @@ export default function ProjectPostersPage() {
       {/* Sticky header bar */}
       <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
-       <button
+<button
   type="button"
-  onClick={() => navigate(-1)}
-  className="group inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:translate-y-0"
+onClick={handleBack}
+  className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:translate-y-0"
 >
   <ArrowLeft
-    size={16}
+    size={17}
     className="transition-transform duration-300 group-hover:-translate-x-1"
   />
-  <span>Back</span>
+  <span>Back to Projects</span>
 </button>
 
           <div className="min-w-0 flex-1">
@@ -264,7 +270,7 @@ export default function ProjectPostersPage() {
 
 <button
   type="button"
-  onClick={() => navigate(-1)}
+onClick={handleBack}
   className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:translate-y-0"
 >
   <ArrowLeft

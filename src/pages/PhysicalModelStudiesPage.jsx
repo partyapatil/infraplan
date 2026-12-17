@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState,useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
 
 import {
   ChevronLeft,
@@ -23,12 +24,8 @@ import { Link } from "react-router-dom";
 import API_BASE from "../config/apiConfig";
 import aboutPage from "../assets/show3.png";
 
-import trenchWeir3 from "../assets/physicalModelImages/trench-weir/second.png";
-// import upperIntake1 from "../assets/physicalModelImages/upper-intake-structure/1.png";
-const c="https://res.cloudinary.com/ddpunpqre/image/upload/v1791528941/infraplan/projects/j48afemc2ju0ltuchooy.png"
-const b =
-  "https://res.cloudinary.com/ddpunpqre/image/upload/v1791537010/infraplan/projects/dn5plqqfv3csuyohpyyc.jpg";
-const collageImages = [b, c, trenchWeir3];
+const OPEN_KEY = "modelStudies:open";
+const SCROLL_KEY = "modelStudies:scroll";
 const FALLBACK_IMAGE =
   "https://res.cloudinary.com/ddpunpqre/image/upload/v1793081581/Aerial_Farm_Facility_No_Preview_dkfrno.jpg";
 const parseDescription = (description = "") => {
@@ -67,7 +64,7 @@ const getJson = async (path) => {
   const json = await res.json();
   return Array.isArray(json) ? json : (json?.result ?? json?.data ?? []);
 };
-
+let cachedCategories = null;
 // Flat projects -> category -> subCategory -> projects
 // Flat projects -> category -> subCategory -> projects
 function buildModelCategories(projects, categories, subCategories) {
@@ -150,9 +147,9 @@ function ProjectCarousel({ images, title }) {
   useEffect(() => {
     if (!hasMultiple || isHovered) return;
 
-    const interval = setInterval(() => {
+ const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % list.length);
-    }, 2500);
+    }, 1500);
 
     return () => clearInterval(interval);
   }, [hasMultiple, isHovered, list.length]);
@@ -255,7 +252,6 @@ return (
 /* ============================================================
    PROJECT ROW
 ============================================================ */
-import { createPortal } from "react-dom";
 const formatProjectDate = (value) => {
   if (!value) return null;
   const date = new Date(value);
@@ -353,24 +349,31 @@ const ProjectRow = memo(function ProjectRow({ project }) {
 
             {/* DESCRIPTION */}
             {project.description && (
-              <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-                {project.description}
-              </p>
+          <p className="mt-3 text-sm sm:text-[15px] font-normal leading-7 text-slate-600">
+  {project.description}
+</p>
             )}
 
             {/* ACTIONS */}
             {hasActions && (
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                {hasPosters && (
-                  <Link
-                    to={`/project-posters/${project.id}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-                  >
-                    <Images size={16} />
-                    View Details
-                    <ArrowRight size={15} />
-                  </Link>
-                )}
+             {hasPosters && (
+  <Link
+    to={`/project-posters/${project.id}`}
+    onClick={() => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+      } catch {
+        /* ignore */
+      }
+    }}
+    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+  >
+    <Images size={16} />
+    View Details
+    <ArrowRight size={15} />
+  </Link>
+)}
 
                 {hasVideo && (
                   <button
@@ -424,17 +427,22 @@ const ProjectRow = memo(function ProjectRow({ project }) {
 ============================================================ */
 
 function Collapse({ open, children }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <div
-      className={`grid transition-all duration-500 ease-in-out ${
-        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-      }`}
+      className={`grid ${
+        mounted ? "transition-all duration-500 ease-in-out" : ""
+      } ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
     >
       <div className="overflow-hidden">{children}</div>
     </div>
   );
 }
-
 /* ============================================================
    SUB CATEGORY
 ============================================================ */
@@ -721,8 +729,7 @@ function Hero() {
 /* ============================================================
    PAGE
 ============================================================ */
-const OPEN_KEY = "modelStudies:open";
-const SCROLL_KEY = "modelStudies:scroll";
+
 
 // Runs once when the page first loads. On a hard reload, forget what was open.
 try {
@@ -757,9 +764,11 @@ const keepInPlace = (el) => {
   requestAnimationFrame(tick);
 };
 export default function ModelStudiesPage() {
-  const [modelCategories, setModelCategories] = useState([]);
-  console.log("modelCategories", modelCategories);
-  const [loading, setLoading] = useState(true);
+// Inside PhysicalModelStudiesPage:
+const [modelCategories, setModelCategories] = useState(
+  () => cachedCategories ?? [],
+);
+const [loading, setLoading] = useState(() => !cachedCategories);
   const [error, setError] = useState("");
   const [openCategoryId, setOpenCategoryId] = useState(
     () => readSaved().cat ?? null,
@@ -778,26 +787,30 @@ export default function ModelStudiesPage() {
   }, [openCategoryId, openSubId]);
 
   // Restore scroll position once data has loaded and the accordions are rendered
-  useEffect(() => {
+// Restore scroll BEFORE the browser paints the frame (prevents the 1-frame footer flash)
+  useLayoutEffect(() => {
     if (loading) return;
     const y = sessionStorage.getItem(SCROLL_KEY);
     if (y !== null) {
-      window.scrollTo(0, Number(y));
+      window.scrollTo({ top: Number(y), behavior: "instant" });
       sessionStorage.removeItem(SCROLL_KEY);
     }
   }, [loading]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const projects = await getJson("/project");
-        // Used only for descriptions; the page still works if these fail
         const [cats, subs] = await Promise.all([
           getJson("/Category").catch(() => []),
           getJson("/SubCategory").catch(() => []),
         ]);
-        if (!cancelled)
-          setModelCategories(buildModelCategories(projects, cats, subs));
+        if (!cancelled) {
+          const built = buildModelCategories(projects, cats, subs);
+          cachedCategories = built; // <-- THIS was missing so the cache never populated
+          setModelCategories(built);
+        }
       } catch (err) {
         if (!cancelled) setError(err.message);
       } finally {
@@ -835,6 +848,12 @@ export default function ModelStudiesPage() {
     (total, category) => total + category.subCategories.length,
     0,
   );
+const stats = [
+  { label: "Countries", value: 5 },
+  { label: "Indian States", value: 11 },
+  { label: "Outside India", value: 12 },
+  { label: "Total Projects", value: 37, highlight: true },
+];
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
@@ -862,34 +881,31 @@ export default function ModelStudiesPage() {
             </div>
 
             {/* Stats */}
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-center">
-                <div className="text-xl font-bold text-slate-900">
-                  {modelCategories.length}
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Study Types
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-center">
-                <div className="text-xl font-bold text-slate-900">
-                  {totalStudies}
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Categories
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-center">
-                <div className="text-xl font-bold text-blue-700">
-                  {totalProjects}
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
-                  Projects
-                </div>
-              </div>
-            </div>
+<dl className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-auto lg:grid-cols-4">
+    {stats.map(({ label, value, highlight }) => (
+    <div
+      key={label}
+      className={`flex flex-col justify-center rounded-2xl border px-3 py-3 text-center sm:px-4 ${
+        highlight ? "border-blue-100 bg-blue-50" : "border-slate-200 bg-slate-50"
+      }`}
+    >
+      <dt
+        className={`text-[10px] font-semibold uppercase tracking-wider ${
+          highlight ? "text-blue-500" : "text-slate-400"
+        }`}
+      >
+        {label}
+      </dt>
+      <dd
+        className={`order-first text-xl font-bold tabular-nums ${
+          highlight ? "text-blue-700" : "text-slate-900"
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  ))}
+</dl>
           </div>
         </div>
       </section>
@@ -902,9 +918,22 @@ export default function ModelStudiesPage() {
         {" "}
         <div className="mx-auto max-w-8xl">
           {loading ? (
-            <p className="text-center text-sm text-slate-500">
-              Loading projects...
-            </p>
+         <div className="flex flex-col gap-5">
+        {[1, 2, 3, 4].map((n) => (
+          <div
+            key={n}
+            className="h-28 animate-pulse rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+          >
+            <div className="flex items-center gap-4">
+              <div className="h-14 w-14 rounded-2xl bg-slate-200" />
+              <div className="flex-1 space-y-2.5">
+                <div className="h-5 w-48 rounded bg-slate-200" />
+                <div className="h-4 w-80 max-w-full rounded bg-slate-100" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
           ) : error ? (
             <p className="text-center text-sm text-red-600">
               Failed to load projects: {error}

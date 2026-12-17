@@ -4,7 +4,7 @@ import { jobsApi } from "./lib/adminApi";
 import { Button, Confirm, EmptyState, Modal, Field, inputCls } from "./AdminUI";
 
 const TYPES = ["Full-time", "Part-time", "Internship", "Contract"];
-const DEPARTMENTS = ["Software", "Engineering", "Internships"]; // suggestions only
+const DEPARTMENTS = ["Software", "Engineering","Management" ,"General"]; // suggestions only
 
 const toLines = (arr) => (arr ?? []).join("\n");
 const fromLines = (text) =>
