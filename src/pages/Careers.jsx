@@ -1,9 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { jobsApi } from "../admin/admin/lib/adminApi";
 import heroimg from "../../src/assets/c1.png";
+
 /* ------------------------------------------------------------------ */
-/*  EDIT THIS SECTION ONLY — everything below renders from this data   */
+/*  Config                                                             */
 /* ------------------------------------------------------------------ */
+
+const API_BASE_URL = "https://staging.infraplan.co.in";
+
+/**
+ * General / speculative application endpoint (no specific job).
+ * ⚠️ Change this to match your backend route if it is different.
+ *
+ * Sent as multipart/form-data with the same field names as a normal job
+ * application (FullName, Email, Phone, TotalExperience, CurrentLocation,
+ * CurrentCtc, ExpectedCtc, Comments, Resume) plus:
+ *   - ApplicationType: Internship | Full-time | Part-time / Contract | General / Future opportunities
+ *   - Position: role / area of interest (optional text)
+ */
+const GENERAL_APPLY_ENDPOINT = `${API_BASE_URL}/api/careers/apply`;
+
+const INTEREST_OPTIONS = [
+  "Internship",
+  "Full-time",
+  "Part-time / Contract",
+  "General / Future opportunities",
+];
+
 /* ------------------------------------------------------------------ */
 /*  Icons & small UI                                                   */
 /* ------------------------------------------------------------------ */
@@ -47,7 +70,7 @@ const Tag = ({ children }) => (
 );
 
 /* ------------------------------------------------------------------ */
-/*  Apply Modal                                                        */
+/*  Application Modal (job-specific OR general resume submission)      */
 /* ------------------------------------------------------------------ */
 
 const inputClass =
@@ -55,18 +78,21 @@ const inputClass =
 
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
-function ApplyModal({ job, onClose }) {
-    const API_BASE_URL = "https://staging.infraplan.co.in";
-const [form, setForm] = useState({
-  name: "",
-  email: "",
-  phone: "",
-  experience: "",
-  currentLocation: "",
-  currentCTC: "",
-  expectedCTC: "",
-  message: "",
-});
+function ApplicationModal({ job, onClose }) {
+  const isGeneral = !job;
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    experience: "",
+    currentLocation: "",
+    currentCTC: "",
+    expectedCTC: "",
+    interest: "General / Future opportunities",
+    position: "",
+    message: "",
+  });
   const [resume, setResume] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -107,95 +133,102 @@ const [form, setForm] = useState({
     setResume(file);
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+    setError("");
 
-  setError("");
-
-  if (!resume) {
-    setError("Please upload your resume before submitting.");
-    return;
-  }
-
-  setSubmitting(true);
-
-  try {
-const data = new FormData();
-data.append("id", job.id); // Add Job ID
-
-
-data.append("FullName", form.name.trim());
-data.append("Email", form.email.trim());
-data.append("Phone", form.phone.trim());
-data.append("TotalExperience", form.experience.trim());
-data.append("CurrentLocation", form.currentLocation.trim());
-data.append("CurrentCtc", form.currentCTC.trim());
-data.append("ExpectedCtc", form.expectedCTC.trim());
-data.append("Comments", form.message.trim());
-data.append("Resume", resume);
-
-    const response = await fetch(
-      `${API_BASE_URL}/api/careers/jobs/${encodeURIComponent(job.id)}/apply`,
-      {
-        method: "POST",
-        body: data,
-      }
-    );
-
-    const result = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      throw new Error(
-        result?.message ||
-        result?.title ||
-        "Failed to submit application. Please try again."
-      );
+    if (!resume) {
+      setError("Please upload your resume before submitting.");
+      return;
     }
 
-    console.log("Application submitted successfully:", result);
+    setSubmitting(true);
 
-    setSubmitted(true);
-  } catch (err) {
-    console.error("Application submission error:", err);
-    setError(err.message || "Something went wrong. Please try again.");
-  } finally {
-    setSubmitting(false);
-  }
-};
+    try {
+      const data = new FormData();
 
+      // Only job-specific applications send the job id
+      if (job) data.append("id", job.id);
 
+      data.append("FullName", form.name.trim());
+      data.append("Email", form.email.trim());
+      data.append("Phone", form.phone.trim());
+      data.append("TotalExperience", form.experience.trim());
+      data.append("CurrentLocation", form.currentLocation.trim());
+      data.append("CurrentCtc", form.currentCTC.trim());
+      data.append("ExpectedCtc", form.expectedCTC.trim());
+      data.append("Comments", form.message.trim());
+      data.append("Resume", resume);
+
+      // Extra fields for general applications
+      if (isGeneral) {
+        data.append("ApplicationType", form.interest);
+        if (form.position.trim()) {
+          data.append("Position", form.position.trim());
+        }
+      }
+
+      const url = job
+        ? `${API_BASE_URL}/api/careers/jobs/${encodeURIComponent(job.id)}/apply`
+        : GENERAL_APPLY_ENDPOINT;
+
+      const response = await fetch(url, {
+        method: "POST",
+        body: data,
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          result?.message ||
+            result?.title ||
+            "Failed to submit application. Please try again."
+        );
+      }
+
+      console.log("Application submitted successfully:", result);
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Application submission error:", err);
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const firstName = form.name ? form.name.split(" ")[0] : "";
 
   return (
-    // INCREASED Z-INDEX to z-[100] so it goes above the navbar
-    // Added overflow-y-auto here to allow the entire modal to scroll if the screen is too short
- <div
-  className="fixed inset-0 z-[9999] overflow-y-auto"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="apply-modal-title"
->
-      {/* Backdrop - made fixed so it doesn't scroll with the modal */}
+    <div
+      className="fixed inset-0 z-[9999] overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apply-modal-title"
+    >
+      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Centering wrapper - min-h-full allows it to scroll from the top if taller than screen */}
-<div className="flex min-h-full items-center justify-center p-3 sm:p-4">
-            {/* Modal Panel */}
-<div className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">          
+      {/* Centering wrapper */}
+      <div className="flex min-h-full items-center justify-center p-3 sm:p-4">
+        {/* Modal Panel */}
+        <div className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
           {/* Header */}
           <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                Apply for
+                {isGeneral ? "General application" : "Apply for"}
               </p>
               <h3
                 id="apply-modal-title"
                 className="mt-0.5 text-lg font-semibold text-slate-900"
               >
-                {job.title}
+                {isGeneral ? "Submit your resume" : job.title}
               </h3>
             </div>
             <button
@@ -218,8 +251,8 @@ data.append("Resume", resume);
           </div>
 
           {/* Body (Scrollable) */}
-<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
-                {submitted ? (
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+            {submitted ? (
               <div className="flex flex-col items-center py-8 text-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100">
                   <svg
@@ -235,12 +268,22 @@ data.append("Resume", resume);
                   </svg>
                 </div>
                 <h4 className="mt-4 text-lg font-semibold text-slate-900">
-                  Application received
+                  {isGeneral ? "Resume received" : "Application received"}
                 </h4>
                 <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
-                  Thanks{form.name ? `, ${form.name.split(" ")[0]}` : ""}! We've
-                  received your application for <strong>{job.title}</strong> and
-                  will get back to you soon.
+                  {isGeneral ? (
+                    <>
+                      Thanks{firstName ? `, ${firstName}` : ""}! We've received
+                      your resume and will reach out when a suitable role or
+                      internship opens up.
+                    </>
+                  ) : (
+                    <>
+                      Thanks{firstName ? `, ${firstName}` : ""}! We've received
+                      your application for <strong>{job.title}</strong> and
+                      will get back to you soon.
+                    </>
+                  )}
                 </p>
                 <button
                   type="button"
@@ -301,68 +344,111 @@ data.append("Resume", resume);
                   </div>
                 </div>
 
+                {/* General-application-only fields */}
+                {isGeneral && (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="interest" className={labelClass}>
+                        I'm applying for
+                      </label>
+                      <select
+                        id="interest"
+                        name="interest"
+                        value={form.interest}
+                        onChange={handleChange}
+                        className={inputClass}
+                      >
+                        {INTEREST_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="position" className={labelClass}>
+                        Role / area of interest
+                      </label>
+                      <input
+                        id="position"
+                        name="position"
+                        type="text"
+                        value={form.position}
+                        onChange={handleChange}
+                        placeholder="e.g. Civil Engineering Intern"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="experience" className={labelClass}>
                     Total experience
+                    {isGeneral ? " (optional)" : ""}
                   </label>
                   <input
-                    required
-
+                    required={!isGeneral}
                     id="experience"
                     name="experience"
                     type="text"
                     value={form.experience}
                     onChange={handleChange}
-                    placeholder="e.g. 2 years 6 months"
+                    placeholder={
+                      isGeneral
+                        ? "e.g. Fresher / 2 years 6 months"
+                        : "e.g. 2 years 6 months"
+                    }
                     className={inputClass}
                   />
                 </div>
+
                 <div>
-  <label htmlFor="currentLocation" className={labelClass}>
-    Current Location
-  </label>
-  <input
-    id="currentLocation"
-    name="currentLocation"
-    type="text"
-    value={form.currentLocation}
-    onChange={handleChange}
-    placeholder="e.g. Pune, Maharashtra"
-    className={inputClass}
-  />
-</div>
+                  <label htmlFor="currentLocation" className={labelClass}>
+                    Current Location
+                  </label>
+                  <input
+                    id="currentLocation"
+                    name="currentLocation"
+                    type="text"
+                    value={form.currentLocation}
+                    onChange={handleChange}
+                    placeholder="e.g. Pune, Maharashtra"
+                    className={inputClass}
+                  />
+                </div>
 
-<div className="grid gap-4 sm:grid-cols-2">
-  <div>
-    <label htmlFor="currentCTC" className={labelClass}>
-      Current CTC
-    </label>
-    <input
-      id="currentCTC"
-      name="currentCTC"
-      type="text"
-      value={form.currentCTC}
-      onChange={handleChange}
-      placeholder="e.g. 4 LPA"
-      className={inputClass}
-    />
-  </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="currentCTC" className={labelClass}>
+                      Current CTC
+                    </label>
+                    <input
+                      id="currentCTC"
+                      name="currentCTC"
+                      type="text"
+                      value={form.currentCTC}
+                      onChange={handleChange}
+                      placeholder="e.g. 4 LPA"
+                      className={inputClass}
+                    />
+                  </div>
 
-  <div>
-    <label htmlFor="expectedCTC" className={labelClass}>
-      Expected CTC
-    </label>
-    <input
-      id="expectedCTC"
-      name="expectedCTC"
-      type="text"
-      value={form.expectedCTC}
-      onChange={handleChange}
-      placeholder="e.g. 6 LPA"
-      className={inputClass}
-    />
-  </div>
-</div>
+                  <div>
+                    <label htmlFor="expectedCTC" className={labelClass}>
+                      Expected CTC
+                    </label>
+                    <input
+                      id="expectedCTC"
+                      name="expectedCTC"
+                      type="text"
+                      value={form.expectedCTC}
+                      onChange={handleChange}
+                      placeholder="e.g. 6 LPA"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
 
                 <div>
                   <label className={labelClass}>
@@ -446,7 +532,11 @@ data.append("Resume", resume);
                     rows={3}
                     value={form.message}
                     onChange={handleChange}
-                    placeholder="Anything you'd like us to know?"
+                    placeholder={
+                      isGeneral
+                        ? "Tell us what kind of role, internship or domain interests you"
+                        : "Anything you'd like us to know?"
+                    }
                     className={`${inputClass} resize-none`}
                   />
                 </div>
@@ -487,7 +577,8 @@ data.append("Resume", resume);
                     </>
                   ) : (
                     <>
-                      Submit application <Arrow />
+                      {isGeneral ? "Submit resume" : "Submit application"}{" "}
+                      <Arrow />
                     </>
                   )}
                 </button>
@@ -660,6 +751,7 @@ export default function Careers() {
   const [filter, setFilter] = useState("All");
   const [openId, setOpenId] = useState(null);
   const [applyJob, setApplyJob] = useState(null); // job currently being applied to
+  const [generalOpen, setGeneralOpen] = useState(false); // general resume popup
 
   useEffect(() => {
     let cancelled = false;
@@ -690,6 +782,11 @@ export default function Careers() {
   const visible = jobs.filter(
     (j) => filter === "All" || j.department === filter
   );
+
+  const openGeneral = () => {
+    setApplyJob(null);
+    setGeneralOpen(true);
+  };
 
   return (
     <div className="bg-white text-slate-900">
@@ -724,6 +821,14 @@ export default function Careers() {
             >
               Explore Opportunities <Arrow />
             </a>
+
+            <button
+              type="button"
+              onClick={openGeneral}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              General Application <Arrow />
+            </button>
           </div>
         </div>
       </section>
@@ -782,12 +887,40 @@ export default function Careers() {
               ))
             )}
           </div>
+
+          {/* General application CTA */}
+          <div className="mt-10 overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-white p-6 sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-xl">
+                <h3 className="text-lg font-semibold tracking-tight text-slate-900">
+                  Don't see the right role?
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Students looking for internships, freshers, and experienced
+                  professionals can share their resume with us. We'll reach out
+                  when a matching opportunity opens up.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openGeneral}
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:from-blue-700 hover:to-indigo-700 hover:shadow-md hover:shadow-indigo-600/30 sm:self-auto"
+              >
+                Submit your resume <Arrow />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Apply modal */}
+      {/* Job-specific apply modal */}
       {applyJob && (
-        <ApplyModal job={applyJob} onClose={() => setApplyJob(null)} />
+        <ApplicationModal job={applyJob} onClose={() => setApplyJob(null)} />
+      )}
+
+      {/* General application modal */}
+      {generalOpen && (
+        <ApplicationModal job={null} onClose={() => setGeneralOpen(false)} />
       )}
     </div>
   );

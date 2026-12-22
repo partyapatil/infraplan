@@ -19,7 +19,8 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/lab4.jpg";
+import lab1 from "../assets/lab7.png";
+// import lab1 from "../assets/lab4.jpg";
 
 import ProjectMapSection from "../components/ProjectMapSection";
 
@@ -303,181 +304,179 @@ export default function HydraulicLabPage() {
       {/* Hero Section with Video - New Design */}
       {/* CHANGED: Added lg:pl-24 lg:pb-24 to push content right and up */}
 
-      <section className="relative flex min-h-[550px] items-center overflow-hidden px-5 py-12 sm:px-8 lg:py-16 lg:pl-24 lg:pr-12 lg:pb-24">
-        {/* Background collage */}
-        <div className="absolute inset-0 overflow-hidden">
-          <img
-            src={lab1}
-            // src="https://res.cloudinary.com/ddpunpqre/image/upload/v1793427911/hydraulic_lab_original_photos_collage_dhwq7r.jpg"
-            alt=""
-            fetchPriority="high"
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+<section className="relative flex min-h-[550px] items-center overflow-hidden px-5 py-12 sm:px-8 lg:py-16 lg:pl-24 lg:pr-12 lg:pb-24">
+  {/* Background collage */}
+  <div className="absolute inset-0 overflow-hidden">
+    <img
+      src={lab1}
+      // src="https://res.cloudinary.com/ddpunpqre/image/upload/v1793427911/hydraulic_lab_original_photos_collage_dhwq7r.jpg"
+      alt=""
+      fetchPriority="high"
+      loading="eager"
+      decoding="async"
+      className="absolute inset-0 h-full w-full object-cover object-center"
+    />
+  </div>
+
+  {/* Light dark scrim: subtle on left, transparent on right */}
+  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/35 to-transparent md:from-slate-950/65 md:via-slate-950/25 md:to-transparent" />
+
+  {/* Bottom fade */}
+  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/30 to-transparent" />
+
+  {/* Main content */}
+  <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-8 md:flex-row lg:gap-12">
+    {/* Left content */}
+    <div className="relative w-full min-w-0 rounded-2xl bg-slate-950/35 p-5 ring-1 ring-white/10 backdrop-blur-md md:w-[48%] md:flex-none md:rounded-none md:bg-transparent md:p-0 md:ring-0 md:backdrop-blur-none lg:w-[46%]">
+      {/* Badge */}
+      <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-sky-200 shadow-sm backdrop-blur-md">
+        <Microscope size={14} className="shrink-0 text-sky-300" />
+        Hydraulic Laboratory
+      </div>
+
+      {/* Heading */}
+      <h1 className="mb-4 max-w-xl text-3xl font-extrabold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] sm:text-[2.75rem] md:text-[2.55rem] lg:text-[3.2rem] xl:text-[3.35rem]">
+        InfraPlan{" "}
+        <span className="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
+          Hydraulic
+        </span>{" "}
+        Laboratory
+      </h1>
+
+      {/* Location */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+          <MapPin size={16} className="shrink-0 text-sky-300" />
+          <span>Pune, Maharashtra</span>
         </div>
+      </div>
+    </div>
 
-        {/* Light gradient overlay */}
-        {/* <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/70 via-white/30 to-transparent" /> */}
+    {/* Video section */}
+    <div className="w-full min-w-0 md:flex-1">
+      <div
+        ref={videoContainerRef}
+        className={`relative mx-auto w-full max-w-[620px] overflow-hidden bg-slate-100 shadow-xl shadow-slate-900/10 ${
+          isVideoFullscreen
+            ? "h-screen max-w-none rounded-none"
+            : "aspect-video rounded-2xl border border-slate-200/70"
+        }`}
+      >
+        {/* Video */}
+        <video
+          ref={videoRef}
+          className={`absolute inset-0 h-full w-full ${
+            isVideoFullscreen ? "object-contain bg-black" : "object-cover"
+          }`}
+          autoPlay
+          muted={isMuted}
+          playsInline
+          loop
+          preload="auto"
+          controls={false}
+          onPlay={() => setIsVideoPlaying(true)}
+          onPause={() => setIsVideoPlaying(false)}
+          onEnded={() => setIsVideoPlaying(false)}
+        >
+          <source src={heroVideo} type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
 
-        {/* Bottom fade */}
-        {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/40 to-transparent" /> */}
+        {/* Video gradient */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
-        {/* Main content */}
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-8 md:flex-row lg:gap-12">
-          {/* Left content */}
-<div className="relative w-full min-w-0 rounded-2xl bg-white/75 p-4 shadow-sm ring-1 ring-white/60 backdrop-blur-md md:w-[48%] md:flex-none md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0 md:backdrop-blur-none lg:w-[46%]">            {/* Text glow */}
-            {/* <div className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[2.5rem] bg-white/50 blur-2xl" /> */}
-
-            {/* Badge */}
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50/90 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-blue-700 shadow-sm backdrop-blur-sm">
-              <Microscope size={14} className="shrink-0 text-blue-600" />
-              Hydraulic Laboratory
-            </div>
-
-            {/* Heading */}
-            <h1 className="mb-4 max-w-xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem] md:text-[2.55rem] lg:text-[3.2rem] xl:text-[3.35rem]">
-              InfraPlan{" "}
-              <span className="bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                Hydraulic
-              </span>{" "}
-              Laboratory
-            </h1>
-
-            {/* Location */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-900 [text-shadow:0_0_10px_rgba(255,255,255,0.9)]">
-                <MapPin size={16} className="shrink-0 text-blue-600" />
-                <span>Pune, Maharashtra</span>
-              </div>
-            </div>
+        {/* Video badge */}
+        {!isVideoFullscreen && (
+          <div className="absolute left-3 top-3 z-20 flex max-w-[85%] items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-medium text-slate-700 shadow-sm backdrop-blur-md sm:left-4 sm:top-4">
+            <div className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-red-500" />
+            <span className="truncate">
+              Infraplan Hydraulic Laboratory
+            </span>
           </div>
+        )}
 
-          {/* Video section */}
-          <div className="w-full min-w-0 md:flex-1">
-            <div
-              ref={videoContainerRef}
-              className={`relative mx-auto w-full max-w-[620px] overflow-hidden bg-slate-100 shadow-xl shadow-slate-900/10 ${
-                isVideoFullscreen
-                  ? "h-screen max-w-none rounded-none"
-                  : "aspect-video rounded-2xl border border-slate-200/70"
-              }`}
+        {/* Fullscreen text */}
+        {isVideoFullscreen && (
+          <div className="absolute bottom-24 left-6 right-6 z-20 text-white sm:left-10 sm:right-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-blue-300">
+              Infraplan · Engineering & Infrastructure
+            </p>
+
+            <h2 className="mt-2 max-w-3xl text-2xl font-bold sm:text-4xl">
+              Engineering Tomorrow's Infrastructure
+            </h2>
+
+            <p className="mt-2 text-sm text-white/60">
+              Watch our latest project showcase
+            </p>
+          </div>
+        )}
+
+        {/* Center play button */}
+        {!isVideoPlaying && (
+          <button
+            type="button"
+            onClick={toggleVideo}
+            aria-label="Play video"
+            className="absolute left-1/2 top-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-slate-700 shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white active:scale-95 sm:h-16 sm:w-16"
+          >
+            <Play size={25} className="ml-0.5" fill="currentColor" />
+          </button>
+        )}
+
+        {/* Video controls */}
+        <div className="absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between sm:bottom-4 sm:left-4 sm:right-4">
+          {/* Left controls */}
+          <div className="flex items-center gap-2">
+            {/* Play / Pause */}
+            <button
+              type="button"
+              onClick={toggleVideo}
+              aria-label={isVideoPlaying ? "Pause video" : "Play video"}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
             >
-              {/* Video */}
-              <video
-                ref={videoRef}
-                className={`absolute inset-0 h-full w-full ${
-                  isVideoFullscreen ? "object-contain bg-black" : "object-cover"
-                }`}
-                autoPlay
-                muted={isMuted}
-                playsInline
-                loop
-                preload="auto"
-                controls={true}
-                onPlay={() => setIsVideoPlaying(true)}
-                onPause={() => setIsVideoPlaying(false)}
-                onEnded={() => setIsVideoPlaying(false)}
-              >
-                <source src={heroVideo} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-
-              {/* Video gradient */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-
-              {/* Video badge */}
-              {!isVideoFullscreen && (
-                <div className="absolute left-3 top-3 z-20 flex max-w-[85%] items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-medium text-slate-700 shadow-sm backdrop-blur-md sm:left-4 sm:top-4">
-                  <div className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-red-500" />
-                  <span className="truncate">
-                    Infraplan Hydraulic Laboratory
-                  </span>
-                </div>
+              {isVideoPlaying ? (
+                <Pause size={15} strokeWidth={2.3} />
+              ) : (
+                <Play size={15} className="ml-0.5" fill="currentColor" />
               )}
+            </button>
 
-              {/* Fullscreen text */}
-              {isVideoFullscreen && (
-                <div className="absolute bottom-24 left-6 right-6 z-20 text-white sm:left-10 sm:right-10">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-blue-300">
-                    Infraplan · Engineering & Infrastructure
-                  </p>
-
-                  <h2 className="mt-2 max-w-3xl text-2xl font-bold sm:text-4xl">
-                    Engineering Tomorrow's Infrastructure
-                  </h2>
-
-                  <p className="mt-2 text-sm text-white/60">
-                    Watch our latest project showcase
-                  </p>
-                </div>
+            {/* Mute / Unmute */}
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? "Unmute video" : "Mute video"}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
+            >
+              {isMuted ? (
+                <VolumeX size={15} strokeWidth={2.3} />
+              ) : (
+                <Volume2 size={15} strokeWidth={2.3} />
               )}
-
-              {/* Center play button */}
-              {!isVideoPlaying && (
-                <button
-                  type="button"
-                  onClick={toggleVideo}
-                  aria-label="Play video"
-                  className="absolute left-1/2 top-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-slate-700 shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white active:scale-95 sm:h-16 sm:w-16"
-                >
-                  <Play size={25} className="ml-0.5" fill="currentColor" />
-                </button>
-              )}
-
-              {/* Video controls */}
-              <div className="absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between sm:bottom-4 sm:left-4 sm:right-4">
-                {/* Left controls */}
-                <div className="flex items-center gap-2">
-                  {/* Play / Pause */}
-                  <button
-                    type="button"
-                    onClick={toggleVideo}
-                    aria-label={isVideoPlaying ? "Pause video" : "Play video"}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
-                  >
-                    {isVideoPlaying ? (
-                      <Pause size={15} strokeWidth={2.3} />
-                    ) : (
-                      <Play size={15} className="ml-0.5" fill="currentColor" />
-                    )}
-                  </button>
-
-                  {/* Mute / Unmute */}
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    aria-label={isMuted ? "Unmute video" : "Mute video"}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
-                  >
-                    {isMuted ? (
-                      <VolumeX size={15} strokeWidth={2.3} />
-                    ) : (
-                      <Volume2 size={15} strokeWidth={2.3} />
-                    )}
-                  </button>
-                </div>
-
-                {/* Fullscreen */}
-                <button
-                  type="button"
-                  onClick={toggleVideoFullscreen}
-                  aria-label={
-                    isVideoFullscreen ? "Exit fullscreen" : "Enter fullscreen"
-                  }
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
-                >
-                  {isVideoFullscreen ? (
-                    <Minimize2 size={15} />
-                  ) : (
-                    <Maximize2 size={15} />
-                  )}
-                </button>
-              </div>
-            </div>
+            </button>
           </div>
+
+          {/* Fullscreen */}
+          <button
+            type="button"
+            onClick={toggleVideoFullscreen}
+            aria-label={
+              isVideoFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+            }
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 sm:h-9 sm:w-9"
+          >
+            {isVideoFullscreen ? (
+              <Minimize2 size={15} />
+            ) : (
+              <Maximize2 size={15} />
+            )}
+          </button>
         </div>
-      </section>
+      </div>
+    </div>
+  </div>
+</section>
 
       {/* Hydraulic Engineering Capabilities */}
       <section className="px-5 sm:px-8 lg:px-12 py-20 bg-slate-50">
