@@ -156,8 +156,10 @@ function ApplicationModal({ job, onClose }) {
       data.append("Phone", form.phone.trim());
       data.append("TotalExperience", form.experience.trim());
       data.append("CurrentLocation", form.currentLocation.trim());
-      data.append("CurrentCtc", form.currentCTC.trim());
-      data.append("ExpectedCtc", form.expectedCTC.trim());
+    if (!isGeneral) {
+        data.append("CurrentCtc", form.currentCTC.trim());
+        data.append("ExpectedCtc", form.expectedCTC.trim());
+      }
       data.append("Comments", form.message.trim());
       data.append("Resume", resume);
 
@@ -347,6 +349,8 @@ function ApplicationModal({ job, onClose }) {
                 {/* General-application-only fields */}
                 {isGeneral && (
                   <div className="grid gap-4 sm:grid-cols-2">
+
+                          {!isGeneral && (
                     <div>
                       <label htmlFor="interest" className={labelClass}>
                         I'm applying for
@@ -365,6 +369,8 @@ function ApplicationModal({ job, onClose }) {
                         ))}
                       </select>
                     </div>
+
+                      )}
                     <div>
                       <label htmlFor="position" className={labelClass}>
                         Role / area of interest
@@ -418,38 +424,39 @@ function ApplicationModal({ job, onClose }) {
                   />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="currentCTC" className={labelClass}>
-                      Current CTC
-                    </label>
-                    <input
-                      id="currentCTC"
-                      name="currentCTC"
-                      type="text"
-                      value={form.currentCTC}
-                      onChange={handleChange}
-                      placeholder="e.g. 4 LPA"
-                      className={inputClass}
-                    />
-                  </div>
+              {!isGeneral && (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="currentCTC" className={labelClass}>
+                        Current CTC
+                      </label>
+                      <input
+                        id="currentCTC"
+                        name="currentCTC"
+                        type="text"
+                        value={form.currentCTC}
+                        onChange={handleChange}
+                        placeholder="e.g. 4 LPA"
+                        className={inputClass}
+                      />
+                    </div>
 
-                  <div>
-                    <label htmlFor="expectedCTC" className={labelClass}>
-                      Expected CTC
-                    </label>
-                    <input
-                      id="expectedCTC"
-                      name="expectedCTC"
-                      type="text"
-                      value={form.expectedCTC}
-                      onChange={handleChange}
-                      placeholder="e.g. 6 LPA"
-                      className={inputClass}
-                    />
+                    <div>
+                      <label htmlFor="expectedCTC" className={labelClass}>
+                        Expected CTC
+                      </label>
+                      <input
+                        id="expectedCTC"
+                        name="expectedCTC"
+                        type="text"
+                        value={form.expectedCTC}
+                        onChange={handleChange}
+                        placeholder="e.g. 6 LPA"
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
-                </div>
-
+                )}
                 <div>
                   <label className={labelClass}>
                     Resume <span className="text-red-500">*</span>
@@ -822,13 +829,13 @@ export default function Careers() {
               Explore Opportunities <Arrow />
             </a>
 
-            <button
+            {/* <button
               type="button"
               onClick={openGeneral}
               className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
             >
               General Application <Arrow />
-            </button>
+            </button> */}
           </div>
         </div>
       </section>
@@ -893,7 +900,7 @@ export default function Careers() {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-xl">
                 <h3 className="text-lg font-semibold tracking-tight text-slate-900">
-                  Don't see the right role?
+                  Explore Future Opportunities
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Students looking for internships, freshers, and experienced
