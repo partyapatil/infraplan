@@ -8,18 +8,26 @@ import RouteError from "../components/common/RouteError";
 import {
   HomePage, AboutPage, ContractorsPage, HydraulicLabPage, ToolBox, ContactPage,
   PublicationsPage, SalesPartnerPage, PhysicalModelStudiesPage, ProjectPostersPage,
-  NotFoundPage,Careers, AdminLayout, AdminLogin, AdminProjects, AdminPublications,
-  AdminMasters, AdminPosters, AdminPosterEditor,Contactform
+  NotFoundPage, Careers, AdminLayout, AdminLogin, AdminProjects, AdminPublications,
+  AdminMasters, AdminPosters, AdminPosterEditor, Contactform,
 } from "./lazyPages";
 import AdminJobs from "../admin/admin/AdminJobs";
-// import ContactSection from "../pages/ContactSection";
-import ContactSection from "../pages/ContactPage";
 import ProjectsMapPage from "../pages/ProjectsMapPage";
 
 /** Wrap a lazy element so every route shows a fallback while its chunk loads. */
 const withSuspense = (element) => (
   <Suspense fallback={<PageLoader />}>{element}</Suspense>
 );
+
+/** Old URL -> new URL, so old links and bookmarks keep working. */
+const redirects = [
+  ["/contract", "/engineering-contractors"],
+  ["/hydrolic", "/hydraulic-laboratory"],
+  ["/physical-model-studies", "/hydraulic-laboratory/projects"],
+  ["/hydrolicpublications", "/hydraulic-laboratory/publications"],
+  ["/publications", "/hydraulic-laboratory/publications"],
+  ["/toolbox", "/aquentra"],
+].map(([path, to]) => ({ path, element: <Navigate to={to} replace /> }));
 
 const router = createBrowserRouter([
   {
@@ -28,21 +36,24 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: withSuspense(<HomePage />) },
       { path: "/about", element: withSuspense(<AboutPage />) },
-      { path: "/contract", element: withSuspense(<ContractorsPage />) },
-      { path: "/hydrolic", element: withSuspense(<HydraulicLabPage />) },
-      { path: "/toolbox", element: withSuspense(<ToolBox />) },
+      { path: "/engineering-contractors", element: withSuspense(<ContractorsPage />) },
+
+      // Hydraulic Laboratory
+      { path: "/hydraulic-laboratory", element: withSuspense(<HydraulicLabPage />) },
+      { path: "/hydraulic-laboratory/projects", element: withSuspense(<PhysicalModelStudiesPage />) },
+      { path: "/hydraulic-laboratory/publications", element: withSuspense(<PublicationsPage />) },
+      { path: "/project-posters/:id", element: withSuspense(<ProjectPostersPage />) },
+
+      { path: "/aquentra", element: withSuspense(<ToolBox />) },
+      { path: "/careers", element: withSuspense(<Careers />) },
       { path: "/contact", element: withSuspense(<ContactPage />) },
       { path: "/contactform", element: withSuspense(<Contactform />) },
-      
-      { path: "/publications", element: withSuspense(<PublicationsPage />) },
-      { path: "/hydrolicpublications", element: withSuspense(<PublicationsPage />) },
       { path: "/sales", element: withSuspense(<SalesPartnerPage />) },
-      { path: "/physical-model-studies", element: withSuspense(<PhysicalModelStudiesPage />) },
-      { path: "/project-posters/:id", element: withSuspense(<ProjectPostersPage />) },
-{ path: "/careers", element: withSuspense(<Careers />) },
-{ path: "/careers", element: withSuspense(<Careers />) },
-      // Any unknown URL -> 404 (keeps Header/Footer)
       { path: "/projects-map", element: <ProjectsMapPage /> },
+
+      ...redirects,
+
+      // Any unknown URL -> 404 (keeps Header/Footer)
       { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
   },
@@ -63,10 +74,9 @@ const router = createBrowserRouter([
       { path: "publications", element: withSuspense(<AdminPublications />) },
       { path: "masters", element: withSuspense(<AdminMasters />) },
       { path: "posters", element: withSuspense(<AdminPosters />) },
-      { path: "jobs", element: withSuspense(<AdminJobs />) },
-      { path: "jobs", element: withSuspense(<AdminJobs />) },
       { path: "posters/new", element: withSuspense(<AdminPosterEditor />) },
       { path: "posters/:id/edit", element: withSuspense(<AdminPosterEditor />) },
+      { path: "jobs", element: withSuspense(<AdminJobs />) },
     ],
   },
 ]);

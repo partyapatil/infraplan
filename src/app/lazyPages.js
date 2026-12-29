@@ -13,7 +13,7 @@ export const ToolBox = lazy(() => import("../pages/ToolBox"));
 export const ContactPage = lazy(() => import("../pages/ContactPage"));
 export const PublicationsPage = lazy(() => import("../pages/Publicationspage"));
 export const SalesPartnerPage = lazy(() => import("../pages/Salespartnerpage"));
-export const PhysicalModelStudiesPage = lazy(() => import("../pages/PhysicalModelStudiesPage"));
+export const PhysicalModelStudiesPage = lazy(() => import("../pages/ProjectShowcase"));
 export const ProjectPostersPage = lazy(() => import("../pages/ProjectPostersPage"));
 export const Careers = lazy(() => import("../pages/Careers"));
 export const Contactform = lazy(() => import("../pages/ContactSection"));

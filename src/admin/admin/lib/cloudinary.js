@@ -147,3 +147,12 @@ export const uploadPosterRender = async (blob) => {
     "infraplan/posters/rendered"
   );
 };
+
+/** Ask Cloudinary for a smaller, compressed copy of an image. */
+export const optimizeImage = (url, width = 1200) =>
+  typeof url === "string" && url.includes("res.cloudinary.com")
+    ? url.replace(
+        /\/image\/upload\/(?=v\d+\/)/,
+        `/image/upload/f_auto,q_auto,c_limit,w_${width}/`
+      )
+    : url;

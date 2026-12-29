@@ -26,7 +26,7 @@ const offices = [
     title: "Kolhapur Office",
     address: (
       <>
-        109, Rajaji Complex, 1st Lane, Shahupuri,
+        109, Raoji Complex, 1st Lane, Shahupuri,
         <br />
         Kolhapur – 416001, Maharashtra, India.
       </>

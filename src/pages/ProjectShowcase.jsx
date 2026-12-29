@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
-
+import { optimizeImage } from "../admin/admin/lib/cloudinary";
 import {
   ChevronLeft,
   ChevronRight,
@@ -216,7 +216,7 @@ function ProjectCarousel({ images, title }) {
           return (
             <img
               key={i}
-              src={noPreview ? FALLBACK_IMAGE : image}
+src={optimizeImage(noPreview ? FALLBACK_IMAGE : image)}
               alt={
                 noPreview
                   ? `${title} – no preview available`
