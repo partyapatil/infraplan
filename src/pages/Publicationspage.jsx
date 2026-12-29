@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react"; // Added useEffect
+import { useMemo, useState, useEffect } from "react";
 import {
   FileText,
   Award,
@@ -12,13 +12,12 @@ import {
   Sparkles,
   Copy,
   Check,
-  Loader2, // Added Loader2 for the loading state
+  Loader2,
 } from "lucide-react";
 import API_BASE from "../config/apiConfig";
-import publicationsHero from "../assets/p1.png";
-
-// API Base URL for assets (PDFs)
-// const API_BASE_URL = "https://staging.infraplan.co.in";
+import publicationdek from "../assets/pubcrop.jpg";
+// import publicationdek from "../assets/publicationdek.jpg";
+import publicationmob from "../assets/publicationmob.jpg";
 
 export default function PublicationsPage() {
   // --- API STATE ---
@@ -37,12 +36,11 @@ export default function PublicationsPage() {
      FETCH DATA FROM API
   ========================================================= */
   useEffect(() => {
- const fetchPublications = async () => {
-  try {
-    setIsLoading(true);
+    const fetchPublications = async () => {
+      try {
+        setIsLoading(true);
 
-    const response = await fetch(`${API_BASE}/api/publication`);
-
+        const response = await fetch(`${API_BASE}/api/publication`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch publications");
@@ -50,15 +48,13 @@ export default function PublicationsPage() {
 
         const data = await response.json();
 
-        // Map API data to match the structure your UI expects
         const formattedData = data.map((item, index) => ({
-          srNo: index + 1, // API doesn't provide Sr No, so we generate it
+          srNo: index + 1,
           title: item.title,
-          conference: item.conferenceOrJournal, // Map conferenceOrJournal to conference
-          year: item.year.toString(), // Ensure year is a string for your filters
+          conference: item.conferenceOrJournal,
+          year: item.year.toString(),
           authors: item.authors || [],
-          // Prepend the base URL to the pdfPath if it exists
-pdf: item.pdfPath || null,
+          pdf: item.pdfPath || null,
         }));
 
         setPublications(formattedData);
@@ -76,7 +72,6 @@ pdf: item.pdfPath || null,
   /* =========================================================
      DERIVED DATA
   ========================================================= */
-
   const years = useMemo(
     () =>
       [...new Set(publications.map((pub) => pub.year))].sort(
@@ -98,7 +93,6 @@ pdf: item.pdfPath || null,
   /* =========================================================
      FILTER PUBLICATIONS
   ========================================================= */
-
   const filteredPublications = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -107,16 +101,13 @@ pdf: item.pdfPath || null,
         !search ||
         pub.title.toLowerCase().includes(search) ||
         pub.conference.toLowerCase().includes(search) ||
-        pub.authors.some((author) =>
-          author.toLowerCase().includes(search)
-        );
+        pub.authors.some((author) => author.toLowerCase().includes(search));
 
       const matchesYear =
         selectedYear === "all" || pub.year === selectedYear;
 
       const matchesConference =
-        selectedConference === "all" ||
-        pub.conference === selectedConference;
+        selectedConference === "all" || pub.conference === selectedConference;
 
       return matchesSearch && matchesYear && matchesConference;
     });
@@ -125,7 +116,6 @@ pdf: item.pdfPath || null,
   /* =========================================================
      HANDLERS
   ========================================================= */
-
   const toggleExpand = (id) => {
     setExpandedId((current) => (current === id ? null : id));
   };
@@ -137,9 +127,9 @@ pdf: item.pdfPath || null,
   };
 
   const copyCitation = async (pub) => {
-    const citation = `${pub.authors.join(
-      ", "
-    )}. (${pub.year}). ${pub.title}. ${pub.conference}.`;
+    const citation = `${pub.authors.join(", ")}. (${pub.year}). ${pub.title}. ${
+      pub.conference
+    }.`;
 
     try {
       await navigator.clipboard.writeText(citation);
@@ -159,85 +149,106 @@ pdf: item.pdfPath || null,
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-800 antialiased">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden px-4 py-14 sm:px-8 sm:py-20 lg:px-12">
-        {/* Background Image */}
-        <div
-          className="absolute inset-0 bg-slate-900"
-          style={{
-            backgroundImage: `url(${publicationsHero})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        />
+      {/* =========================================================
+          HERO SECTION — FULL IMAGE, NO CROPPING, LEFT TEXT
+      ========================================================= */}
+      <section className="relative w-full overflow-hidden bg-slate-950">
+        {/* ================= DESKTOP VIEW (lg+) ================= */}
+        <div className="relative hidden w-full lg:block">
+          {/* Full image without cutting top/bottom */}
+          <img
+            src={publicationdek}
+            alt="Research and Publications"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="block h-auto w-full"
+          />
 
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-slate-900/60 to-slate-900/75" />
+          {/* Strong left-to-right scrim so left text is clearly visible */}
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/95 via-slate-950/65 to-transparent" />
 
-        {/* Hero Content */}
-        <div className="relative z-10 mx-auto max-w-7xl text-center">
-          {/* Badge */}
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-100 shadow-sm backdrop-blur-md sm:mb-6 sm:px-4 sm:py-2 sm:text-xs">
-            <BookOpen size={13} className="sm:h-[14px] sm:w-[14px]" />
-            Research & Publications
-          </div>
+          {/* Left Content Overlay */}
+          <div className="absolute inset-y-0 left-0 z-10 flex w-[46%] flex-col justify-center pl-[4.5%] pr-4">
+            <h1 className="text-[clamp(1.7rem,2.8vw,3.2rem)] font-bold leading-[1.12] tracking-tight text-white drop-shadow-lg">
+              Research and
+              <br />
+              <span className="text-[#38bdf8]">Publications</span>
+            </h1>
 
-          {/* Heading */}
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-            Publications of{" "}
-            <span className="bg-gradient-to-r from-cyan-200 via-blue-100 to-white bg-clip-text text-transparent">
-              Infraplan Hydraulic Laboratory
-            </span>
-          </h1>
+            <p className="mt-4 max-w-md text-[clamp(0.78rem,1vw,1rem)] leading-relaxed text-white/90">
+              Conference papers and presentations from our physical and
+              mathematical model studies
+            </p>
 
-          {/* Description */}
-          <p className="mx-auto mt-3 max-w-2xl px-2 text-xs leading-relaxed text-blue-100/90 sm:mt-4 sm:text-base">
-            Peer-reviewed papers and conference presentations from our physical
-            and mathematical model studies, shared with the global hydraulic
-            engineering community.
-          </p>
-
-          {/* Hero Stats */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
-            <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-medium text-blue-50 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-2 sm:text-xs">
-              <FileText
-                size={13}
-                className="shrink-0 text-cyan-200 sm:h-[15px] sm:w-[15px]"
-              />
-              {publications.length} Publications
-            </div>
-
-            {years.length > 0 && (
-              <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-medium text-blue-50 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-2 sm:text-xs">
-                <Calendar
-                  size={13}
-                  className="shrink-0 text-cyan-200 sm:h-[15px] sm:w-[15px]"
-                />
-                {Math.min(...years.map(Number))}–
-                {Math.max(...years.map(Number))}
+            {/* Stat Pills */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
+                <span>{publications.length || 10} publications</span>
               </div>
-            )}
 
-            <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-medium text-blue-50 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-2 sm:text-xs">
-              <Award
-                size={13}
-                className="shrink-0 text-cyan-200 sm:h-[15px] sm:w-[15px]"
-              />
-              {conferences.length} Conferences
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
+                <span>{conferences.length || 6} conferences</span>
+              </div>
+
+              {years.length > 0 && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
+                  <span>
+                    {Math.min(...years.map(Number))}–
+                    {Math.max(...years.map(Number))}
+                  </span>
+                </div>
+              )}
             </div>
+          </div>
+        </div>
 
-            <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-medium text-blue-50 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-2 sm:text-xs">
-              <Users
-                size={13}
-                className="shrink-0 text-cyan-200 sm:h-[15px] sm:w-[15px]"
-              />
-              {uniqueAuthors} Expert Authors
+        {/* ================= MOBILE VIEW (< lg) ================= */}
+        <div className="relative flex min-h-[320px] w-full items-center overflow-hidden sm:min-h-[380px] lg:hidden">
+          <img
+            src={publicationmob}
+            alt="Research and Publications"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-950/75 to-slate-950/90" />
+
+          <div className="relative z-10 w-full px-6 py-8 sm:px-10">
+            <div className="max-w-md">
+              <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-4xl">
+                Research and
+                <br />
+                <span className="text-[#38bdf8]">Publications</span>
+              </h1>
+
+              <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/90 sm:text-sm">
+                Conference papers and presentations from our physical and
+                mathematical model studies
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <div className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                  {publications.length || 10} publications
+                </div>
+
+                <div className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                  {conferences.length || 6} conferences
+                </div>
+
+                {years.length > 0 && (
+                  <div className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                    {Math.min(...years.map(Number))}–
+                    {Math.max(...years.map(Number))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </section>
-
       {/* Publications Section */}
       <section className="border-b border-slate-100 bg-white px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mx-auto max-w-7xl">

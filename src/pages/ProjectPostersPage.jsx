@@ -181,17 +181,6 @@ onClick={handleBack}
   <span>Back to Projects</span>
 </button>
 
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
-              {project?.title ?? "Project Posters"}
-            </h1>
-          </div>
-
-          {posters.length > 0 && (
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700">
-              {posters.length} {posters.length === 1 ? "poster" : "posters"}
-            </span>
-          )}
         </div>
       </div>
 
@@ -222,9 +211,9 @@ onClick={handleBack}
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
                 Project Posters
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
                 {project.title}
-              </h2>
+              </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
                 Click any poster to view it in full size. Use arrow keys to
                 navigate between posters.

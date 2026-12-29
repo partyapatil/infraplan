@@ -5,65 +5,70 @@ import {
   Minimize2,
   X,
   Pause,
-  Building2,
-  Shield,
-  Globe,
-  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
-
-import blueprintBg from "../assets/h4.jpg";
-// import blueprintBg from "../assets/engineering-blueprint-bg.png";
-const heroVideo2 = "https://res.cloudinary.com/mf9dwa3m/video/upload/v1796212786/r936y02dbsbpy5fkgrwy.mp4";
-// const heroVideo2 = "https://res.cloudinary.com/ddpunpqre/video/upload/v1791607793/hydrolicVideo_pqzp6r.mp4";
+ 
+import dekstop from "../assets/home9.png";
+// import dekstop from "../assets/home7.png";
+import mobile from "../assets/home7.png";
+ 
+const heroVideo2 =
+  "https://res.cloudinary.com/mf9dwa3m/video/upload/v1796212786/r936y02dbsbpy5fkgrwy.mp4";
+ 
 export default function HeroSection() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
-
+ 
   const videoRef = useRef(null);
   const containerRef = useRef(null);
-
+  const [isDesktop, setIsDesktop] = useState(
+  () => window.matchMedia("(min-width: 1024px)").matches
+);
+ 
+useEffect(() => {
+  const query = window.matchMedia("(min-width: 1024px)");
+  const update = (e) => setIsDesktop(e.matches);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}, []);
+ 
   const stats = [
     {
-      icon: Building2,
       value: "15+",
-      label: "Years of Excellence",
+      label: "Years of excellence",
     },
     {
-      icon: Shield,
       value: "150+",
-      label: "Projects Delivered",
+      label: "Projects delivered",
     },
     {
-      icon: Globe,
       value: "5+",
-      label: "Countries Served",
+      label: "Countries served",
     },
     {
-      icon: Users,
       value: "15+",
-      label: "States Covered",
+      label: "States covered",
     },
   ];
-
+ 
   /* ============================================================
      FULLSCREEN CHANGE LISTENER
   ============================================================ */
-
+ 
   useEffect(() => {
     const handleFullscreenChange = () => {
       const fullscreenElement =
         document.fullscreenElement ||
         document.webkitFullscreenElement ||
         document.msFullscreenElement;
-
+ 
       setIsFullscreen(!!fullscreenElement);
-
+ 
       document.body.style.overflow = fullscreenElement ? "hidden" : "";
     };
-
+ 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener(
       "webkitfullscreenchange",
@@ -73,7 +78,7 @@ export default function HeroSection() {
       "MSFullscreenChange",
       handleFullscreenChange
     );
-
+ 
     return () => {
       document.removeEventListener(
         "fullscreenchange",
@@ -87,32 +92,31 @@ export default function HeroSection() {
         "MSFullscreenChange",
         handleFullscreenChange
       );
-
+ 
       document.body.style.overflow = "";
     };
   }, []);
-
+ 
   /* ============================================================
      CLEANUP BODY OVERFLOW
   ============================================================ */
-
+ 
   useEffect(() => {
     return () => {
       document.body.style.overflow = "";
     };
   }, []);
-
+ 
   /* ============================================================
      TOGGLE FULLSCREEN
   ============================================================ */
-
+ 
   const toggleFullscreen = async () => {
     try {
       if (!document.fullscreenElement) {
         const element = containerRef.current;
-
         if (!element) return;
-
+ 
         if (element.requestFullscreen) {
           await element.requestFullscreen();
         } else if (element.webkitRequestFullscreen) {
@@ -133,16 +137,15 @@ export default function HeroSection() {
       console.error("Fullscreen error:", error);
     }
   };
-
+ 
   /* ============================================================
      TOGGLE PLAY / PAUSE
   ============================================================ */
-
+ 
   const togglePlay = async () => {
     const video = videoRef.current;
-
     if (!video) return;
-
+ 
     try {
       if (video.paused) {
         await video.play();
@@ -153,27 +156,20 @@ export default function HeroSection() {
       console.error("PLAY ERROR:", error);
     }
   };
-
+ 
   /* ============================================================
      TOGGLE MUTE / UNMUTE
   ============================================================ */
-
+ 
   const toggleMute = async () => {
     const video = videoRef.current;
-
     if (!video) return;
-
+ 
     try {
       const newMutedState = !video.muted;
-
       video.muted = newMutedState;
-
       setIsMuted(newMutedState);
-
-      /*
-       * If the video was paused, play it after the user
-       * interacts with the sound button.
-       */
+ 
       if (video.paused) {
         await video.play();
       }
@@ -181,55 +177,42 @@ export default function HeroSection() {
       console.error("AUDIO ERROR:", error);
     }
   };
-
+ 
+  /* ============================================================
+     WATCH FULL FILM (Unmute + Play + Fullscreen)
+  ============================================================ */
+ 
+  const handleWatchFullFilm = async () => {
+    const video = videoRef.current;
+    if (video) {
+      try {
+        video.muted = false;
+        setIsMuted(false);
+        if (video.paused) {
+          await video.play();
+        }
+      } catch (error) {
+        console.error("AUDIO/PLAY ERROR:", error);
+      }
+    }
+    await toggleFullscreen();
+  };
+ 
   return (
     <section
       ref={containerRef}
-      className={`relative overflow-hidden px-5 pt-12 pb-10 sm:px-8 lg:px-12 lg:pt-20 lg:pb-16 transition-all duration-500 ${
+      className={`relative w-full overflow-hidden bg-slate-950 ${
         isFullscreen
           ? "fixed inset-0 z-[9999] h-screen w-screen max-w-none bg-black p-0"
           : ""
       }`}
     >
       {/* ============================================================
-          BACKGROUND
+          FULLSCREEN MODE
       ============================================================ */}
-{/* ============================================================
-    BACKGROUND
-============================================================ */}
-
-{!isFullscreen && (
-  <>
-    <div
-      className="absolute inset-0 z-0 bg-white"
-      style={{
-        backgroundImage: `url("${blueprintBg}")`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    />
-
-    {/* Mobile dark overlay */}
-<div className="absolute inset-0 z-[1] bg-gradient-to-br from-slate-950/65 via-slate-950/30 to-transparent md:hidden" />    {/* Desktop overlay - preserve existing appearance */}
-    <div className="absolute inset-0 z-[1] hidden bg-gradient-to-r from-white/10 via-white/5 to-white/10 md:block" />
-  </>
-)}
-
-      {/* ============================================================
-          MAIN CONTAINER
-      ============================================================ */}
-
-      <div
-        className={`relative mx-auto w-full ${
-          isFullscreen ? "h-full max-w-none" : "max-w-7xl"
-        }`}
-      >
-        {/* ============================================================
-            FULLSCREEN EXIT BUTTON
-        ============================================================ */}
-
-        {isFullscreen && (
+      {isFullscreen ? (
+        <div className="relative flex h-full w-full items-center justify-center bg-black">
+          {/* EXIT FULLSCREEN BUTTON */}
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -238,246 +221,257 @@ export default function HeroSection() {
           >
             <X size={19} />
           </button>
-        )}
-
-        {/* ============================================================
-            CONTENT GRID
-        ============================================================ */}
-
-        <div
-          className={
-            isFullscreen
-              ? "flex h-full w-full items-center justify-center"
-              : "grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-2"
-          }
-        >
-          {/* ============================================================
-              LEFT CONTENT
-          ============================================================ */}
-
-          {/* ============================================================
-    LEFT CONTENT
-============================================================ */}
-
-{!isFullscreen && (
-  <div className="relative z-10 max-w-3xl">
-
-    {/* Heading */}
-    <h1 className="text-balance text-3xl font-bold leading-[1.2] tracking-tight text-white drop-shadow-lg sm:text-4xl md:text-slate-950 md:text-5xl md:leading-tight lg:text-[3.5rem]">
-
-      Plan, Model, Construct and Manage{" "}
-
-      <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent md:from-blue-600 md:to-blue-400">
-        Water
-      </span>{" "}
-
-      <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent md:from-indigo-600 md:to-purple-500">
-        Infrastructure
-      </span>
-
-    </h1>
-
-  </div>
-)}
-
-          {/* ============================================================
-              VIDEO CONTAINER
-          ============================================================ */}
-
-          <div
-            className={
-              isFullscreen
-                ? "relative h-full w-full bg-black"
-                : "relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200/60 bg-black shadow-2xl"
-            }
+ 
+          {/* FULLSCREEN VIDEO */}
+          <video
+            ref={videoRef}
+            className="h-full w-full bg-black object-contain"
+            autoPlay
+            muted={isMuted}
+            loop
+            playsInline
+            preload="auto"
+            controls={false}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
           >
-            {/* ============================================================
-                VIDEO
-            ============================================================ */}
-
-            <video
-              ref={videoRef}
-              className={
-                isFullscreen
-                  ? "h-full w-full object-contain bg-black"
-                  : "h-full w-full object-cover"
-              }
-              autoPlay
-              muted={isMuted}
-              loop
-              playsInline
-              preload="auto"
-              controls={true}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onEnded={() => setIsPlaying(false)}
+            <source src={heroVideo2} type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+ 
+          {/* VIDEO GRADIENT OVERLAY */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+ 
+          {/* FULLSCREEN INFO OVERLAY */}
+          <div className="pointer-events-none absolute bottom-24 left-6 right-6 z-20 text-white sm:left-10 sm:right-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-blue-300">
+              Infraplan · Engineering & Infrastructure
+            </p>
+            <h2 className="mt-2 max-w-3xl text-2xl font-bold sm:text-4xl">
+              Engineering Tomorrow's Infrastructure
+            </h2>
+            <p className="mt-2 text-sm text-white/60">
+              Watch our latest project showcase
+            </p>
+          </div>
+ 
+          {/* CENTER PLAY BUTTON */}
+          {!isPlaying && (
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label="Play video"
+              className="absolute left-1/2 top-1/2 z-30 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white shadow-2xl backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white/30"
             >
-              <source src={heroVideo2} type="video/mp4" />
-
-              Your browser does not support the video tag.
-            </video>
-
-            {/* ============================================================
-                VIDEO GRADIENT OVERLAY
-            ============================================================ */}
-
-           <div
-  className={`pointer-events-none absolute inset-0 ${
-    isFullscreen
-      ? "bg-gradient-to-t from-black/70 via-transparent to-black/20"
-      : "hidden bg-gradient-to-t from-black/50 via-transparent to-transparent md:block"
-  }`}
-/>
-            {/* ============================================================
-                TOP LABEL
-            ============================================================ */}
-
-            {!isFullscreen && (
-              <div className="absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white/90 backdrop-blur-sm">
-                <div className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-
-                Infraplan Group
-              </div>
-            )}
-
-            {/* ============================================================
-                FULLSCREEN INFO OVERLAY
-            ============================================================ */}
-
-            {isFullscreen && (
-              <div className="absolute bottom-24 left-6 right-6 z-20 text-white sm:left-10 sm:right-10">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-blue-300">
-                  Infraplan · Engineering & Infrastructure
-                </p>
-
-                <h2 className="mt-2 max-w-3xl text-2xl font-bold sm:text-4xl">
-                  Engineering Tomorrow's Infrastructure
-                </h2>
-
-                <p className="mt-2 text-sm text-white/60">
-                  Watch our latest project showcase
-                </p>
-              </div>
-            )}
-
-            {/* ============================================================
-                CENTER PLAY BUTTON
-            ============================================================ */}
-
-            {!isPlaying && (
+              <Play size={30} className="ml-1" fill="white" />
+            </button>
+          )}
+ 
+          {/* CUSTOM VIDEO CONTROLS */}
+          <div className="absolute bottom-5 left-6 right-6 z-30 flex items-center justify-between sm:left-10 sm:right-10">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={togglePlay}
-                aria-label="Play video"
-                className={`absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white shadow-2xl backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white/30 ${
-                  isFullscreen ? "h-20 w-20" : "h-16 w-16"
-                }`}
+                aria-label={isPlaying ? "Pause video" : "Play video"}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95"
               >
-                <Play
-                  size={isFullscreen ? 30 : 26}
-                  className="ml-1"
-                  fill="white"
-                />
+                {isPlaying ? (
+                  <Pause size={16} strokeWidth={2.2} />
+                ) : (
+                  <Play
+                    size={16}
+                    strokeWidth={2.2}
+                    className="ml-0.5"
+                    fill="currentColor"
+                  />
+                )}
               </button>
-            )}
-
-            {/* ============================================================
-                CUSTOM VIDEO CONTROLS
-            ============================================================ */}
-
-            <div
-              className={
-                isFullscreen
-                  ? "absolute bottom-5 left-6 right-6 z-30 flex items-center justify-between sm:left-10 sm:right-10"
-                  : "absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between"
-              }
-            >
-              {/* LEFT CONTROLS */}
-
-              <div className="flex items-center gap-2">
-                {/* PLAY / PAUSE */}
-
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={isPlaying ? "Pause video" : "Play video"}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95 sm:h-10 sm:w-10"
-                >
-                  {isPlaying ? (
-                    <Pause size={16} strokeWidth={2.2} />
-                  ) : (
-                    <Play
-                      size={16}
-                      strokeWidth={2.2}
-                      className="ml-0.5"
-                      fill="currentColor"
-                    />
-                  )}
-                </button>
-
-                {/* MUTE / UNMUTE */}
-
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? "Unmute video" : "Mute video"}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95 sm:h-10 sm:w-10"
-                >
-                  {isMuted ? (
-                    <VolumeX size={16} strokeWidth={2.2} />
-                  ) : (
-                    <Volume2 size={16} strokeWidth={2.2} />
-                  )}
-                </button>
-              </div>
-
-              {/* FULLSCREEN */}
-
+ 
               <button
                 type="button"
-                onClick={toggleFullscreen}
-                aria-label={
-                  isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
-                }
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95 sm:h-10 sm:w-10"
+                onClick={toggleMute}
+                aria-label={isMuted ? "Unmute video" : "Mute video"}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95"
               >
-                {isFullscreen ? (
-                  <Minimize2 size={16} strokeWidth={2.2} />
+                {isMuted ? (
+                  <VolumeX size={16} strokeWidth={2.2} />
                 ) : (
-                  <Maximize2 size={16} strokeWidth={2.2} />
+                  <Volume2 size={16} strokeWidth={2.2} />
                 )}
               </button>
             </div>
+ 
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label="Exit fullscreen"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/55 active:scale-95"
+            >
+              <Minimize2 size={16} strokeWidth={2.2} />
+            </button>
           </div>
         </div>
-
-        {/* ============================================================
-            STATS GRID
-        ============================================================ */}
-{!isFullscreen && (
-<div className="relative mx-auto mt-8 hidden max-w-2xl grid-cols-2 gap-2 rounded-lg border border-slate-200/60 bg-white/80 p-3 shadow-md backdrop-blur-lg md:grid md:grid-cols-4">
-    {stats.map((s) => {
-      const Icon = s.icon;
-
-      return (
-        <div key={s.label} className="group text-center">
-          <div className="mb-1 inline-flex rounded-md bg-blue-50 p-1 text-blue-600 transition-transform group-hover:scale-110">
-            <Icon size={13} />
+      ) : (
+        /* ============================================================
+           NORMAL LAYOUT (USING DEKSTOP & MOBILE IMAGES)
+        ============================================================ */
+        <div className="w-full">
+          {/* ================= DESKTOP VIEW (lg+) ================= */}
+          {isDesktop && (
+          <div className="relative hidden w-full overflow-hidden bg-[#10203f] lg:block lg:h-[min(calc(100vh-100px),46.8vw)]">
+  {/* Desktop Background Image */}
+  <div
+    className="absolute inset-0 z-0 bg-[length:auto_100%] bg-right bg-no-repeat"
+    style={{ backgroundImage: `url("${dekstop}")` }}
+  />
+  {/* Blends the image's left edge into the background colour */}
+    {/* Blends the image's left edge into the background colour */}
+  <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#10203f] from-[14%] to-transparent to-[30%]" />
+ 
+  {/* Left Dark Panel Content: ADD THIS LINE BACK */}
+  <div className="relative z-10 flex h-full w-[38.5%] flex-col justify-center pl-[4.1%] pr-[2.8%] pt-[2%] pb-[7%]">
+ 
+    {/* Headline */}
+    <h1 className="font-bold leading-[1.16] tracking-tight text-white text-[clamp(1.35rem,min(2.45vw,5vh),2.9rem)]">
+                Plan, Model,
+                <br />
+                Construct and
+                <br />
+                Manage Water
+                <br />
+                <span className="text-[#38bdf8]">Infrastructure</span>
+              </h1>
+ 
+              {/* Video Preview Card */}
+              <div
+                onClick={handleWatchFullFilm}
+                className="group relative mt-[6%] aspect-[1.64/1] w-[92%] cursor-pointer overflow-hidden rounded-xl border-2 border-white/85 bg-black shadow-2xl"
+              >
+                <video
+                  ref={videoRef}
+                  className="h-full w-full object-cover"
+                  autoPlay
+                  muted={isMuted}
+                  loop
+                  playsInline
+                  preload="auto"
+                  controls={false}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                >
+                  <source src={heroVideo2} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+ 
+                {/* Subtle bottom gradient */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+ 
+                {/* Watch full film button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleWatchFullFilm();
+                  }}
+                  className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:scale-[1.03] hover:bg-slate-900"
+                >
+                  <Play size={12} fill="currentColor" />
+                  <span>Watch full film</span>
+                </button>
+              </div>
+            </div>
           </div>
-
-          <div className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-            {s.value}
+          )}
+ 
+          {/* ================= MOBILE VIEW (< lg) ================= */}
+          {!isDesktop && (
+          <div className="relative flex min-h-[560px] w-full items-center overflow-hidden sm:min-h-[640px] lg:hidden">
+            {/* Mobile Background Image (h5.jpg) */}
+            <div
+              className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+              style={{ backgroundImage: `url("${mobile}")` }}
+            />
+ 
+            {/* Dark overlay for text readability on mobile */}
+            <div className="absolute inset-0 z-[1] bg-gradient-to-b from-slate-950/85 via-slate-950/65 to-slate-950/85" />
+ 
+            {/* Mobile Content */}
+            <div className="relative z-10 w-full max-w-sm px-6 py-10 sm:max-w-md sm:px-10">
+              {/* Headline */}
+              <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl">
+                Plan, Model,
+                <br />
+                Construct and
+                <br />
+                Manage Water
+                <br />
+                <span className="text-[#38bdf8]">Infrastructure</span>
+              </h1>
+ 
+              {/* Video Preview Card */}
+              <div
+                onClick={handleWatchFullFilm}
+                className="relative mt-6 aspect-[1.64/1] w-full max-w-[340px] cursor-pointer overflow-hidden rounded-xl border-2 border-white/85 bg-black shadow-2xl sm:max-w-[380px]"
+              >
+                <video
+                  ref={videoRef}
+                  className="h-full w-full object-cover"
+                  autoPlay
+                  muted={isMuted}
+                  loop
+                  playsInline
+                  preload="auto"
+                  controls={false}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                >
+                  <source src={heroVideo2} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+ 
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+ 
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleWatchFullFilm();
+                  }}
+                  className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md"
+                >
+                  <Play size={12} fill="currentColor" />
+                  <span>Watch full film</span>
+                </button>
+              </div>
+            </div>
           </div>
-
-          <div className="mt-0.5 text-[10px] text-slate-500">
-            {s.label}
+          )}
+          {/* ============================================================
+              BOTTOM WHITE STATS BAR
+          ============================================================ */}
+          <div className="w-full bg-white px-4 py-6 sm:px-8 sm:py-7">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 text-center md:grid-cols-4">
+              {stats.map((s) => (
+                <div key={s.label} className="flex flex-col items-center">
+                  <div className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    {s.value}
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500 sm:text-sm">
+                    {s.label}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      );
-    })}
-  </div>
-)}
-      </div>
+      )}
     </section>
   );
 }
+ 
+ 
+ 

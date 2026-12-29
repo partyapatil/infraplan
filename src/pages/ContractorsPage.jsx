@@ -3,16 +3,14 @@ import {
   Building2,
   Sun,
   Gauge,
-
   CheckCircle,
-
   ChevronLeft,
   ChevronRight,
   Play,
   Pause,
 } from "lucide-react";
 
-import newcontractorshero from "../assets/con4.jpg";
+import newcontractorshero from "../assets/con6.jpg";
 import ProjectMapSection from "../components/ProjectMapSection";
 
 const contractorImages = import.meta.glob(
@@ -23,6 +21,7 @@ const contractorImages = import.meta.glob(
     import: "default",
   }
 );
+
 const cloudinaryImages = [
   "https://res.cloudinary.com/ddpunpqre/image/upload/v1791624678/2_s2use8.jpg",
   "https://res.cloudinary.com/ddpunpqre/image/upload/v1791624677/1_nqbooc.jpg",
@@ -129,9 +128,7 @@ function ServiceCard({ service }) {
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-6 lg:h-[420px] lg:grid-cols-2 lg:gap-8">
-      {/* -----------------------------------------------
-          IMAGE SLIDER
-      ------------------------------------------------ */}
+      {/* IMAGE SLIDER */}
       <div className="group relative h-[220px] overflow-hidden rounded-2xl bg-slate-100 shadow-lg sm:h-[300px] lg:h-full">
         {images.length > 0 ? (
           <img
@@ -145,10 +142,8 @@ function ServiceCard({ service }) {
           </div>
         )}
 
-        {/* Gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
 
-        {/* Info */}
         <div className="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-6">
           <p className="text-[10px] font-medium uppercase tracking-wider text-white/70 sm:text-xs">
             {service.title}
@@ -163,8 +158,6 @@ function ServiceCard({ service }) {
 
         {images.length > 1 && (
           <>
-            {/* Prev / Next — always visible on touch devices (no hover),
-                fade in on hover for desktop */}
             <button
               type="button"
               onClick={prevSlide}
@@ -183,7 +176,6 @@ function ServiceCard({ service }) {
               <ChevronRight size={16} className="sm:h-[18px] sm:w-[18px]" />
             </button>
 
-            {/* Auto-play toggle */}
             <button
               type="button"
               onClick={toggleAutoPlay}
@@ -197,7 +189,6 @@ function ServiceCard({ service }) {
               )}
             </button>
 
-            {/* Dots */}
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 sm:bottom-6">
               {images.map((_, index) => (
                 <button
@@ -220,12 +211,9 @@ function ServiceCard({ service }) {
         )}
       </div>
 
-      {/* -----------------------------------------------
-          SERVICE CONTENT
-      ------------------------------------------------ */}
+      {/* SERVICE CONTENT */}
       <div className="flex min-h-0 flex-col">
         <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-md sm:p-8">
-          {/* Header (stays pinned) */}
           <div className="mb-4 flex shrink-0 items-center gap-3">
             <div className="shrink-0 rounded-xl bg-blue-100 p-2 text-blue-700">
               {React.createElement(service.icon, { size: 22 })}
@@ -242,7 +230,6 @@ function ServiceCard({ service }) {
             </div>
           </div>
 
-          {/* Items (scrolls if content overflows) */}
           <div className="mt-4 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1 [scrollbar-color:theme(colors.slate.300)_transparent] [scrollbar-width:thin] sm:space-y-3">
             {service.items.map((item, idx) => (
               <div
@@ -269,32 +256,33 @@ export default function ContractorsPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800 font-sans antialiased">
       {/* =========================================================
-          HERO
+          HERO — FULL WIDTH BACKGROUND + LEFT TEXT OVERLAY
       ========================================================= */}
-<section className="relative flex min-h-[300px] items-center justify-center overflow-hidden px-4 py-12 sm:min-h-[360px] sm:px-8 sm:py-16 lg:min-h-[400px] lg:px-12">
+      <section className="relative h-[calc(100vh-68px)] min-h-[520px] max-h-[720px] w-full overflow-hidden">
+        {/* Background Image (con6.jpg) */}
+        <div
+          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url("${newcontractorshero}")` }}
+        />
 
-  <div
-    className="absolute inset-0 bg-white"
-    style={{
-      backgroundImage: `url(${newcontractorshero})`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundRepeat: "no-repeat",
-    }}
-  />
+        {/* Subtle left-to-right dark gradient so left text is readable while collage stays visible */}
+        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/85 via-slate-950/35 to-transparent md:from-slate-950/80 md:via-slate-950/15 md:to-transparent" />
 
-  {/* Dark overlay for text readability */}
-  <div className="absolute inset-0 bg-black/30" />
+        {/* Left Content */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-center px-6 sm:px-10 lg:px-16">
+          <div className="max-w-xl">
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
+              Engineering
+              <br />
+              <span className="text-[#38bdf8]">Contractors</span>
+            </h1>
 
-  <div className="relative z-10 mx-auto max-w-7xl text-center">
-    <h1 className="text-3xl font-bold leading-tight tracking-tight text-white drop-shadow-2xl sm:text-5xl lg:text-[3.5rem]">
-      Engineering{" "}
-      <span className="text-blue-400">
-        Contractors
-      </span>
-    </h1>
-  </div>
-</section>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/85 sm:text-base lg:text-lg">
+              New water supply schemes, renovation of existing systems and solar installations
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* =========================================================
           MAIN SERVICES — ALL STACKED, SLIDER + CONTENT PER SERVICE
@@ -321,12 +309,10 @@ export default function ContractorsPage() {
         </div>
       </section>
 
-   
       {/* =========================================================
           MAP
       ========================================================= */}
       <ProjectMapSection />
-
     </div>
   );
 }

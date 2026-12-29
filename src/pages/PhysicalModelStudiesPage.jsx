@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState,useLayoutEffect } from "react";
+import { memo, useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 
 import {
@@ -18,11 +18,12 @@ import {
   Building2,
   Target,
   ArrowRight,
-  Waves  
+  Waves,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import API_BASE from "../config/apiConfig";
-import aboutPage from "../assets/show3.png";
+import showcasedek from "../assets/showcasemob.jpg";
+import showcasemob from "../assets/showcasedek.jpg";
 
 const OPEN_KEY = "modelStudies:open";
 const SCROLL_KEY = "modelStudies:scroll";
@@ -71,45 +72,46 @@ function buildModelCategories(projects, categories, subCategories) {
   const subInfo = new Map(subCategories.map((s) => [s.id, s]));
 
   // 1. Loop over the API categories directly to guarantee the exact API order
-  return categories.map((cat, index) => {
-    // Find all projects that belong to this category
-    const catProjects = projects.filter((p) => p.categoryId === cat.id);
-    
-    // Group these projects by subcategory
-    const subsMap = new Map();
-    
-    catProjects.forEach((p) => {
-      if (!subsMap.has(p.subCategoryId)) {
-        subsMap.set(p.subCategoryId, {
-          id: p.subCategoryId,
-          title: p.subCategoryName,
-          description: subInfo.get(p.subCategoryId)?.description ?? "",
-          projects: [],
+  return categories
+    .map((cat, index) => {
+      // Find all projects that belong to this category
+      const catProjects = projects.filter((p) => p.categoryId === cat.id);
+
+      // Group these projects by subcategory
+      const subsMap = new Map();
+
+      catProjects.forEach((p) => {
+        if (!subsMap.has(p.subCategoryId)) {
+          subsMap.set(p.subCategoryId, {
+            id: p.subCategoryId,
+            title: p.subCategoryName,
+            description: subInfo.get(p.subCategoryId)?.description ?? "",
+            projects: [],
+          });
+        }
+
+        subsMap.get(p.subCategoryId).projects.push({
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          images: (p.imagePaths ?? []).map(fileUrl),
+          posters: (p.posterImagePaths ?? []).map(fileUrl),
+          video: p.videoPath ? fileUrl(p.videoPath) : "",
+          projectDate: p.projectDate,
         });
-      }
-      
-      subsMap.get(p.subCategoryId).projects.push({
-        id: p.id,
-        title: p.title,
-        description: p.description,
-        images: (p.imagePaths ?? []).map(fileUrl),
-        posters: (p.posterImagePaths ?? []).map(fileUrl),
-        video: p.videoPath ? fileUrl(p.videoPath) : "",
-        projectDate: p.projectDate,
-
       });
-    });
 
-    // Return the category object in the exact structure your UI expects
-    return {
-      id: cat.id,
-      title: cat.name, // Map the API 'name' to the UI 'title'
-      description: cat.description ?? "",
-      icon: ICONS[index % ICONS.length],
-      subCategories: [...subsMap.values()],
-      projectDate: cat.projectDate,
-    };
-  }).filter(cat => cat.subCategories.length > 0); // Optional: hide categories with 0 projects
+      // Return the category object in the exact structure your UI expects
+      return {
+        id: cat.id,
+        title: cat.name, // Map the API 'name' to the UI 'title'
+        description: cat.description ?? "",
+        icon: ICONS[index % ICONS.length],
+        subCategories: [...subsMap.values()],
+        projectDate: cat.projectDate,
+      };
+    })
+    .filter((cat) => cat.subCategories.length > 0); // Optional: hide categories with 0 projects
 }
 /* ============================================================
    PROJECT IMAGE CAROUSEL
@@ -126,7 +128,15 @@ function ProjectCarousel({ images, title }) {
   const hasMultiple = list.length > 1;
 
   const showFallback = !hasImages || broken[index];
-  const src = showFallback ? FALLBACK_IMAGE : list[index];
+
+  const slides = hasImages ? list : [null];
+  const nextIndex = (index + 1) % slides.length;
+
+  // Remember the image that is leaving, so both can move together
+  const [slide, setSlide] = useState({ current: index, previous: null });
+  if (slide.current !== index) {
+    setSlide({ current: index, previous: slide.current });
+  }
 
   /* ============================================================
      NEXT / PREVIOUS IMAGE
@@ -141,13 +151,13 @@ function ProjectCarousel({ images, title }) {
   };
 
   /* ============================================================
-     AUTO SLIDE - EVERY 4 SECONDS
+     AUTO SLIDE
   ============================================================ */
 
   useEffect(() => {
     if (!hasMultiple || isHovered) return;
 
- const interval = setInterval(() => {
+    const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % list.length);
     }, 1500);
 
@@ -155,14 +165,14 @@ function ProjectCarousel({ images, title }) {
   }, [hasMultiple, isHovered, list.length]);
 
   /* ============================================================
-     RESET BROKEN IMAGE STATE WHEN IMAGE CHANGES
+     MARK AN IMAGE AS BROKEN
   ============================================================ */
 
-  const handleImageError = () => {
-    if (hasImages && !broken[index]) {
+  const handleImageError = (i) => {
+    if (hasImages && !broken[i]) {
       setBroken((prev) => ({
         ...prev,
-        [index]: true,
+        [i]: true,
       }));
     }
   };
@@ -171,82 +181,112 @@ function ProjectCarousel({ images, title }) {
      UI
   ============================================================ */
 
-return (
-<div
-  className="group relative w-full self-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:w-[480px] xl:w-[520px] lg:shrink-0"
-  onMouseEnter={() => setIsHovered(true)}
-  onMouseLeave={() => setIsHovered(false)}
->
-    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-slate-100">
-      {/* IMAGE (full image, never cropped) */}
-      <img
-        key={src}
-        src={src}
-        alt={
-          showFallback
-            ? `${title} – no preview available`
-            : `${title} ${index + 1}`
-        }
-        loading="lazy"
-        onError={handleImageError}
-        className="h-full w-full object-contain"
-      />
+  return (
+    <div
+      className="group relative w-full self-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:w-[480px] xl:w-[520px] lg:shrink-0"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <style>{`
+        @keyframes carousel-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes carousel-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+      `}</style>
 
-    {/* IMAGE COUNTER */}
-{hasImages && !showFallback && (
-  <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-    {index + 1} / {list.length}
-  </div>
-)}
+      <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-slate-100">
+        {/* IMAGES (full image, never cropped) - slide right to left */}
+        {slides.map((image, i) => {
+          const isCurrent = i === index;
+          const isLeaving = !isCurrent && i === slide.previous;
 
-{/* FALLBACK LABEL */}
-{showFallback && (
-  <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-    No preview available
-  </div>
-)}
+          // Only the current, leaving and next images are rendered
+          if (!isCurrent && !isLeaving && i !== nextIndex) return null;
 
-      {/* PREVIOUS / NEXT BUTTONS */}
-      {hasMultiple && (
-        <>
-   <button
-  type="button"
-  onClick={prev}
-  aria-label="Previous image"
-  className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-black/70 lg:opacity-0 lg:group-hover:opacity-100"
->
-  <ChevronLeft size={14} />
-</button>
+          const noPreview = !image || broken[i];
 
-<button
-  type="button"
-  onClick={next}
-  aria-label="Next image"
-  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-black/70 lg:opacity-0 lg:group-hover:opacity-100"
->
-  <ChevronRight size={14} />
-</button>
+          let style = { transform: "translateX(100%)" };
+          if (isLeaving) {
+            style = { animation: "carousel-out 600ms ease-in-out both" };
+          } else if (isCurrent) {
+            style =
+              slide.previous === null
+                ? undefined
+                : { animation: "carousel-in 600ms ease-in-out both" };
+          }
 
-{/* PAGINATION DOTS */}
-<div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 py-1 backdrop-blur-md">
-  {list.map((_, i) => (
-    <button
-      key={i}
-      type="button"
-      onClick={() => setIndex(i)}
-      aria-label={`Show image ${i + 1}`}
-      className={`h-1 rounded-full transition-all duration-300 ${
-        i === index
-          ? "w-4 bg-white"
-          : "w-1 bg-white/50 hover:bg-white/80"
-      }`}
-    />
-  ))}
-</div>        </>
-      )}
+          return (
+            <img
+              key={i}
+              src={noPreview ? FALLBACK_IMAGE : image}
+              alt={
+                noPreview
+                  ? `${title} – no preview available`
+                  : `${title} ${i + 1}`
+              }
+              aria-hidden={!isCurrent}
+              loading={isCurrent ? "lazy" : "eager"}
+              onError={() => handleImageError(i)}
+              style={style}
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          );
+        })}
+
+        {/* IMAGE COUNTER */}
+        {hasImages && !showFallback && (
+          <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+            {index + 1} / {list.length}
+          </div>
+        )}
+
+        {/* FALLBACK LABEL */}
+        {showFallback && (
+          <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+            No preview available
+          </div>
+        )}
+
+        {/* PREVIOUS / NEXT BUTTONS */}
+        {hasMultiple && (
+          <>
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous image"
+              className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-black/70 lg:opacity-0 lg:group-hover:opacity-100"
+            >
+              <ChevronLeft size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next image"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-black/70 lg:opacity-0 lg:group-hover:opacity-100"
+            >
+              <ChevronRight size={14} />
+            </button>
+
+            {/* PAGINATION DOTS */}
+            <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 py-1 backdrop-blur-md">
+              {list.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Show image ${i + 1}`}
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    i === index
+                      ? "w-4 bg-white"
+                      : "w-1 bg-white/50 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
 }
 
 /* ============================================================
@@ -313,7 +353,6 @@ function VideoModal({ src, title, onClose }) {
   );
 }
 
-
 const ProjectRow = memo(function ProjectRow({ project }) {
   const [videoOpen, setVideoOpen] = useState(false);
 
@@ -349,31 +388,34 @@ const ProjectRow = memo(function ProjectRow({ project }) {
 
             {/* DESCRIPTION */}
             {project.description && (
-          <p className="mt-3 text-sm sm:text-[15px] font-normal leading-7 text-slate-600">
-  {project.description}
-</p>
+              <p className="mt-3 text-sm sm:text-[15px] font-normal leading-7 text-slate-600">
+                {project.description}
+              </p>
             )}
 
             {/* ACTIONS */}
             {hasActions && (
               <div className="mt-5 flex flex-wrap items-center gap-3">
-             {hasPosters && (
-  <Link
-    to={`/project-posters/${project.id}`}
-    onClick={() => {
-      try {
-        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
-      } catch {
-        /* ignore */
-      }
-    }}
-    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-  >
-    <Images size={16} />
-    View Details
-    <ArrowRight size={15} />
-  </Link>
-)}
+                {hasPosters && (
+                  <Link
+                    to={`/project-posters/${project.id}`}
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem(
+                          SCROLL_KEY,
+                          String(window.scrollY),
+                        );
+                      } catch {
+                        /* ignore */
+                      }
+                    }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  >
+                    <Images size={16} />
+                    View Details
+                    <ArrowRight size={15} />
+                  </Link>
+                )}
 
                 {hasVideo && (
                   <button
@@ -447,12 +489,10 @@ function Collapse({ open, children }) {
    SUB CATEGORY
 ============================================================ */
 
-
-
 function SubCategoryAccordion({ sub, index, open, onToggle }) {
   const { purpose, application } = useMemo(
     () => (sub.description ? parseDescription(sub.description) : {}),
-    [sub.description]
+    [sub.description],
   );
 
   return (
@@ -514,50 +554,50 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
       <Collapse open={open}>
         <div className="border-t border-slate-200/80 p-4 sm:p-6">
           {/* Purpose & Application */}
-        {/* Purpose & Application */}
-{(purpose || application) && (
-  <div
-    className={`mb-6 grid overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs divide-y divide-slate-200/70 ${
-      purpose && application
-        ? "md:grid-cols-2 md:divide-x md:divide-y-0"
-        : "grid-cols-1"
-    }`}
-  >
-    {purpose && (
-      <section className="relative p-4 sm:p-5">
-        <div className="mb-2.5 flex items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-600/15">
-            <Target size={15} strokeWidth={2.3} />
-          </span>
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-blue-950">
-            Purpose
-          </h4>
-        </div>
+          {/* Purpose & Application */}
+          {(purpose || application) && (
+            <div
+              className={`mb-6 grid overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs divide-y divide-slate-200/70 ${
+                purpose && application
+                  ? "md:grid-cols-2 md:divide-x md:divide-y-0"
+                  : "grid-cols-1"
+              }`}
+            >
+              {purpose && (
+                <section className="relative p-4 sm:p-5">
+                  <div className="mb-2.5 flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-600/15">
+                      <Target size={15} strokeWidth={2.3} />
+                    </span>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-blue-950">
+                      Purpose
+                    </h4>
+                  </div>
 
-        <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
-          {purpose}
-        </p>
-      </section>
-    )}
+                  <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
+                    {purpose}
+                  </p>
+                </section>
+              )}
 
-    {application && (
-      <section className="relative p-4 sm:p-5">
-        <div className="mb-2.5 flex items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-600/15">
-            <Building2 size={15} strokeWidth={2.3} />
-          </span>
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
-            Application
-          </h4>
-        </div>
+              {application && (
+                <section className="relative p-4 sm:p-5">
+                  <div className="mb-2.5 flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-600/15">
+                      <Building2 size={15} strokeWidth={2.3} />
+                    </span>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                      Application
+                    </h4>
+                  </div>
 
-        <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
-          {application}
-        </p>
-      </section>
-    )}
-  </div>
-)}
+                  <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-800">
+                    {application}
+                  </p>
+                </section>
+              )}
+            </div>
+          )}
           {/* Projects */}
           <div className="flex flex-col gap-5">
             {sub.projects.map((project) => (
@@ -569,7 +609,6 @@ function SubCategoryAccordion({ sub, index, open, onToggle }) {
     </div>
   );
 }
-
 
 /* ============================================================
    MAIN CATEGORY
@@ -688,40 +727,62 @@ function CategoryAccordion({
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-slate-950">
-      {" "}
-      {/* Background collage */}{" "}
-  <div className="relative h-[180px] overflow-hidden sm:h-[260px] lg:h-[340px]">
-  <img
-    src={aboutPage}
-    alt=""
-    fetchPriority="high"
-    loading="eager"
-    decoding="async"
-    className="h-full w-full object-cover"
-  />
-<div className="relative h-[180px] overflow-hidden sm:h-[260px] lg:h-[340px]">
-  <img
-    src={aboutPage}
-    alt=""
-    fetchPriority="high"
-    loading="eager"
-    decoding="async"
-    className="h-full w-full object-cover"
-  />
-  <div className="absolute inset-0 bg-slate-950/30" />
-</div>
-</div>
-      {/* Center overlay */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 text-center">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-2xl sm:text-5xl lg:text-6xl">
-            Project Showcase
+    <section className="relative w-full overflow-hidden bg-slate-950">
+      {/* ================= DESKTOP VIEW (lg+) ================= */}
+      <div className="relative hidden w-full lg:block">
+        {/* Desktop collage image — full width, natural height, no cropping */}
+        <img
+          src={showcasedek}
+          alt="Project Showcase"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="block h-auto w-full"
+        />
+
+        {/* Subtle left-side scrim so text stays crisp */}
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/70 via-slate-950/20 to-transparent" />
+
+        {/* Left Text Overlay */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-[42%] flex-col justify-center pl-[4.2%] pr-4">
+          <h1 className="text-[clamp(1.8rem,3.1vw,3.4rem)] font-bold leading-[1.1] tracking-tight text-white drop-shadow-lg">
+            Project <span className="text-[#38bdf8]">Showcase</span>
           </h1>
+
+          <p className="mt-4 max-w-md text-[clamp(0.8rem,1.05vw,1.05rem)] leading-relaxed text-white/90">
+            Physical models, mathematical models and
+            <br className="hidden sm:inline" /> CFD studies by Infraplan
+            Hydraulic Laboratory
+          </p>
         </div>
       </div>
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-950/30 to-transparent" />
+
+      {/* ================= MOBILE VIEW (< lg) ================= */}
+      <div className="relative flex min-h-[260px] w-full items-center overflow-hidden sm:min-h-[320px] lg:hidden">
+        <img
+          src={showcasemob}
+          alt="Project Showcase"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+
+        {/* Dark gradient overlay for readability */}
+        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/25" />
+
+        {/* Mobile Text */}
+        <div className="relative z-10 w-full max-w-md px-6 py-8 sm:px-10">
+          <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-white drop-shadow-lg sm:text-5xl">
+            Project <span className="text-[#38bdf8]">Showcase</span>
+          </h1>
+
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/90 sm:text-base">
+            Physical models, mathematical models and CFD studies by Infraplan
+            Hydraulic Laboratory
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
@@ -729,7 +790,6 @@ function Hero() {
 /* ============================================================
    PAGE
 ============================================================ */
-
 
 // Runs once when the page first loads. On a hard reload, forget what was open.
 try {
@@ -764,11 +824,11 @@ const keepInPlace = (el) => {
   requestAnimationFrame(tick);
 };
 export default function ModelStudiesPage() {
-// Inside PhysicalModelStudiesPage:
-const [modelCategories, setModelCategories] = useState(
-  () => cachedCategories ?? [],
-);
-const [loading, setLoading] = useState(() => !cachedCategories);
+  // Inside PhysicalModelStudiesPage:
+  const [modelCategories, setModelCategories] = useState(
+    () => cachedCategories ?? [],
+  );
+  const [loading, setLoading] = useState(() => !cachedCategories);
   const [error, setError] = useState("");
   const [openCategoryId, setOpenCategoryId] = useState(
     () => readSaved().cat ?? null,
@@ -787,7 +847,7 @@ const [loading, setLoading] = useState(() => !cachedCategories);
   }, [openCategoryId, openSubId]);
 
   // Restore scroll position once data has loaded and the accordions are rendered
-// Restore scroll BEFORE the browser paints the frame (prevents the 1-frame footer flash)
+  // Restore scroll BEFORE the browser paints the frame (prevents the 1-frame footer flash)
   useLayoutEffect(() => {
     if (loading) return;
     const y = sessionStorage.getItem(SCROLL_KEY);
@@ -849,9 +909,9 @@ const [loading, setLoading] = useState(() => !cachedCategories);
     0,
   );
 const stats = [
-  { label: "Countries", value: 5 },
-  { label: "Indian States", value: 11 },
-  { label: "Outside India", value: 12 },
+  { label: "Total Countries Covered", value: 5 },
+  { label: "Total Indian States Covered", value: 11 },
+  { label: "Projects Outside India", value: 12 },
   { label: "Total Projects", value: 37, highlight: true },
 ];
 
@@ -861,54 +921,48 @@ const stats = [
       <Hero />
 
       {/* INTRO */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-                Our Studies
-              </div>
+<section className="border-b border-slate-200 bg-white">
+  <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-8 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-12">
+    <div className="lg:max-w-md">
+      <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600">
+        <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+        Our Studies
+      </div>
 
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Explore Our Hydraulic Studies
-              </h2>
+      <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        Explore Our Hydraulic Studies
+      </h2>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                Browse physical models, mathematical simulations, transient
-                analysis and CFD studies.
-              </p>
-            </div>
-
-            {/* Stats */}
-<dl className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-auto lg:grid-cols-4">
-    {stats.map(({ label, value, highlight }) => (
-    <div
-      key={label}
-      className={`flex flex-col justify-center rounded-2xl border px-3 py-3 text-center sm:px-4 ${
-        highlight ? "border-blue-100 bg-blue-50" : "border-slate-200 bg-slate-50"
-      }`}
-    >
-      <dt
-        className={`text-[10px] font-semibold uppercase tracking-wider ${
-          highlight ? "text-blue-500" : "text-slate-400"
-        }`}
-      >
-        {label}
-      </dt>
-      <dd
-        className={`order-first text-xl font-bold tabular-nums ${
-          highlight ? "text-blue-700" : "text-slate-900"
-        }`}
-      >
-        {value}
-      </dd>
+      <p className="mt-2 text-sm leading-6 text-slate-500">
+        Browse physical models, mathematical simulations, transient analysis
+        and CFD studies.
+      </p>
     </div>
-  ))}
-</dl>
-          </div>
+
+    {/* Stats */}
+    <dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+      {stats.map(({ label, value, highlight }) => (
+        <div
+          key={label}
+          className={`flex flex-col border-l-2 pl-4 ${
+            highlight ? "border-blue-600" : "border-slate-200"
+          }`}
+        >
+          <dt className="mt-1 whitespace-nowrap text-xs font-medium text-slate-500">
+            {label}
+          </dt>
+          <dd
+            className={`order-first text-3xl font-bold leading-none tabular-nums tracking-tight sm:text-4xl ${
+              highlight ? "text-blue-600" : "text-slate-900"
+            }`}
+          >
+            {value}
+          </dd>
         </div>
-      </section>
+      ))}
+    </dl>
+  </div>
+</section>
 
       {/* ACCORDION */}
       <main
@@ -918,22 +972,22 @@ const stats = [
         {" "}
         <div className="mx-auto max-w-8xl">
           {loading ? (
-         <div className="flex flex-col gap-5">
-        {[1, 2, 3, 4].map((n) => (
-          <div
-            key={n}
-            className="h-28 animate-pulse rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
-            <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-slate-200" />
-              <div className="flex-1 space-y-2.5">
-                <div className="h-5 w-48 rounded bg-slate-200" />
-                <div className="h-4 w-80 max-w-full rounded bg-slate-100" />
-              </div>
+            <div className="flex flex-col gap-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-28 animate-pulse rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="h-14 w-14 rounded-2xl bg-slate-200" />
+                    <div className="flex-1 space-y-2.5">
+                      <div className="h-5 w-48 rounded bg-slate-200" />
+                      <div className="h-4 w-80 max-w-full rounded bg-slate-100" />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        ))}
-      </div>
           ) : error ? (
             <p className="text-center text-sm text-red-600">
               Failed to load projects: {error}

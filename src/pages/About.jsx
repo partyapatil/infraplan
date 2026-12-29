@@ -5,40 +5,70 @@ import {
   Droplets,
   Microscope,
   MapPin,
-  Award,
-  Users,
   CheckCircle,
 } from "lucide-react";
 
-import aboutPage from "../assets/ab5.png";
-// import lab1 from "../assets/lab5.png";
+import aboutmob from "../assets/aboutmob.jpg";
+import aboutdek from "../assets/aboutdek.jpg";
 
 import ProjectMapSection from "../components/ProjectMapSection";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800 font-sans antialiased">
+    <div className="min-h-screen bg-white font-sans text-slate-800 antialiased">
       {/* =========================================================
           HERO SECTION
       ========================================================= */}
-<section className="relative flex min-h-[300px] items-center overflow-hidden px-5 py-12 sm:min-h-[360px] sm:px-8 lg:min-h-[400px] lg:px-12 lg:py-16">
-  {/* Background image */}
-  <div
-    className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-    style={{ backgroundImage: `url("${aboutPage}")` }}
-  />
-  {/* Multi-layer scrim for depth + readability */}
-  {/* <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/60 via-black/45 to-black/70" /> */}
-  {/* <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/40 via-transparent to-transparent" /> */}
-  <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/40 via-transparent to-black/30" />
+      <section className="relative w-full overflow-hidden">
+        {/* ================= DESKTOP VIEW (lg+) ================= */}
+        <div className="relative hidden w-full lg:block">
+          {/* Desktop background image — full width, natural ratio, no top cut */}
+          <img
+            src={aboutdek}
+            alt="About InfraPlan"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="block h-auto w-full"
+          />
 
-  {/* Content */}
-  <div className="relative z-10 mx-auto w-full max-w-5xl text-center">
-    <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl lg:text-7xl">
-      About Us
-    </h1>
-  </div>
-</section>
+          {/* Left Text Overlay */}
+          <div className="absolute inset-y-0 left-0 z-10 flex w-[36%] flex-col justify-center pl-[4.2%] pr-4">
+            <h1 className="text-[clamp(1.8rem,3.1vw,3.5rem)] font-bold leading-[1.1] tracking-tight text-white">
+              About <span className="text-[#38bdf8]">Us</span>
+            </h1>
+
+            <p className="mt-4 max-w-md text-[clamp(0.78rem,1.05vw,1.05rem)] font-normal leading-relaxed text-white/90">
+              One group for water infrastructure: engineering, hydraulic
+              studies and software
+            </p>
+          </div>
+        </div>
+
+        {/* ================= MOBILE VIEW (< lg) ================= */}
+        <div className="relative flex min-h-[420px] w-full items-center overflow-hidden sm:min-h-[480px] lg:hidden">
+          {/* Mobile background image */}
+          <div
+            className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url("${aboutmob}")` }}
+          />
+
+          {/* Dark overlay for readability */}
+          <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-950/30" />
+
+          {/* Mobile Content */}
+          <div className="relative z-10 w-full max-w-md px-6 py-10 sm:px-10">
+            <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl">
+              About <span className="text-[#38bdf8]">Us</span>
+            </h1>
+
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/90 sm:text-base">
+              One group for water infrastructure: engineering, hydraulic
+              studies and software
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* =========================================================
           MISSION & VISION
@@ -184,7 +214,7 @@ export default function AboutPage() {
           REACH & OTHER ACTIVITIES
       ========================================================= */}
       <section className="bg-white px-5 py-16 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 ">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8">
           {/* Reach */}
           <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50/50 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl sm:p-8">
             <div className="mb-6 flex items-center gap-3">
@@ -216,12 +246,10 @@ export default function AboutPage() {
               ))}
             </div>
           </div>
-
-
         </div>
       </section>
-            <ProjectMapSection />
-      
+
+      <ProjectMapSection />
     </div>
   );
 }
