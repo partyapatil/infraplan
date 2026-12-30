@@ -15,7 +15,7 @@ import {
   Loader2,
 } from "lucide-react";
 import API_BASE from "../config/apiConfig";
-import publicationdek from "../assets/pubcrop.jpg";
+import publicationdek from "../assets/finalpub.jpg";
 // import publicationdek from "../assets/publicationdek.jpg";
 import publicationmob from "../assets/publicationmob.jpg";
 
@@ -154,54 +154,49 @@ export default function PublicationsPage() {
       ========================================================= */}
       <section className="relative w-full overflow-hidden bg-slate-950">
         {/* ================= DESKTOP VIEW (lg+) ================= */}
-        <div className="relative hidden w-full lg:block">
-          {/* Full image without cutting top/bottom */}
-          <img
-            src={publicationdek}
-            alt="Research and Publications"
-            fetchPriority="high"
-            loading="eager"
-            decoding="async"
-            className="block h-auto w-full"
-          />
+      {/* ================= DESKTOP VIEW (lg+) ================= */}
+<div className="relative hidden w-full lg:block">
+  <img
+    src={publicationdek}
+    alt="Research and Publications"
+    fetchPriority="high"
+    loading="eager"
+    decoding="async"
+    className="block h-auto w-full"
+  />
 
-          {/* Strong left-to-right scrim so left text is clearly visible */}
-          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/95 via-slate-950/65 to-transparent" />
+  {/* Left Content: no dark overlay, the image is already navy here */}
+  <div className="absolute inset-y-0 left-0 z-10 flex w-[40%] flex-col justify-center pl-[4%]">
+    <h1 className="font-['Inter',sans-serif] text-[clamp(2.1rem,3.35vw,5rem)] font-bold leading-[1.15] tracking-tight text-white">
+      Research and
+      <br />
+      <span className="text-[#5bc4ff]">Publications</span>
+    </h1>
 
-          {/* Left Content Overlay */}
-          <div className="absolute inset-y-0 left-0 z-10 flex w-[46%] flex-col justify-center pl-[4.5%] pr-4">
-            <h1 className="text-[clamp(1.7rem,2.8vw,3.2rem)] font-bold leading-[1.12] tracking-tight text-white drop-shadow-lg">
-              Research and
-              <br />
-              <span className="text-[#38bdf8]">Publications</span>
-            </h1>
+    <p className="mt-[1.5vw] font-['Inter',sans-serif] text-[clamp(0.875rem,1.3vw,2rem)] leading-normal text-slate-200">
+      Conference papers and presentations from our
+      <br />
+      physical and mathematical model studies
+    </p>
 
-            <p className="mt-4 max-w-md text-[clamp(0.78rem,1vw,1rem)] leading-relaxed text-white/90">
-              Conference papers and presentations from our physical and
-              mathematical model studies
-            </p>
+    {/* Stat Pills */}
+    <div className="mt-[2.2vw] flex flex-wrap items-center gap-[0.7vw] text-[clamp(0.75rem,0.98vw,1.5rem)] font-semibold text-white">
+      <span className="rounded-full border border-white/40 px-[1.1vw] py-[0.5vw]">
+        {publications.length || 10} publications
+      </span>
 
-            {/* Stat Pills */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
-                <span>{publications.length || 10} publications</span>
-              </div>
+      <span className="rounded-full border border-white/40 px-[1.1vw] py-[0.5vw]">
+        {conferences.length || 6} conferences
+      </span>
 
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
-                <span>{conferences.length || 6} conferences</span>
-              </div>
-
-              {years.length > 0 && (
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[clamp(0.65rem,0.8vw,0.8rem)] font-medium text-white backdrop-blur-md">
-                  <span>
-                    {Math.min(...years.map(Number))}–
-                    {Math.max(...years.map(Number))}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {years.length > 0 && (
+        <span className="rounded-full border border-white/40 px-[1.1vw] py-[0.5vw]">
+          {Math.min(...years.map(Number))}–{Math.max(...years.map(Number))}
+        </span>
+      )}
+    </div>
+  </div>
+</div>
 
         {/* ================= MOBILE VIEW (< lg) ================= */}
         <div className="relative flex min-h-[320px] w-full items-center overflow-hidden sm:min-h-[380px] lg:hidden">

@@ -19,7 +19,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import lab1 from "../assets/labdekstop.jpg";
+import lab1 from "../assets/finallab.jpg";
 import labmobile from "../assets/labmobile.jpg";
 // import lab1 from "../assets/lab4.jpg";
 

@@ -10,7 +10,7 @@ import {
   Pause,
 } from "lucide-react";
 
-import newcontractorshero from "../assets/con6.jpg";
+import newcontractorshero from "../assets/fcon.jpg";
 import ProjectMapSection from "../components/ProjectMapSection";
 
 const contractorImages = import.meta.glob(
@@ -258,19 +258,17 @@ export default function ContractorsPage() {
       {/* =========================================================
           HERO — FULL WIDTH BACKGROUND + LEFT TEXT OVERLAY
       ========================================================= */}
-      <section className="relative h-[calc(100vh-68px)] min-h-[520px] max-h-[720px] w-full overflow-hidden">
-        {/* Background Image (con6.jpg) */}
+<section className="relative min-h-[520px] w-full overflow-hidden lg:aspect-[2560/860] lg:min-h-0">        {/* Background Image (con6.jpg) */}
         <div
           className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: `url("${newcontractorshero}")` }}
         />
 
         {/* Subtle left-to-right dark gradient so left text is readable while collage stays visible */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/85 via-slate-950/35 to-transparent md:from-slate-950/80 md:via-slate-950/15 md:to-transparent" />
-
+<div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/85 via-slate-950/35 to-transparent lg:hidden" />
         {/* Left Content */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-center px-6 sm:px-10 lg:px-16">
-          <div className="max-w-xl">
+<div className="absolute inset-0 z-10 mx-auto flex w-full max-w-[1600px] items-center px-6 sm:px-10 lg:px-16">
+            <div className="max-w-xl">
             <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
               Engineering
               <br />

@@ -8,8 +8,8 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import aboutmob from "../assets/aboutmob.jpg";
-import aboutdek from "../assets/aboutdek.jpg";
+import aboutmob from "../assets/fabout.jpg";
+import aboutdek from "../assets/finalA.jpg";
 
 import ProjectMapSection from "../components/ProjectMapSection";
 

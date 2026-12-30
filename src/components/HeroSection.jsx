@@ -9,7 +9,7 @@ import {
   VolumeX,
 } from "lucide-react";
  
-import dekstop from "../assets/home9.png";
+import dekstop from "../assets/finalhome.jpg";
 // import dekstop from "../assets/home7.png";
 import mobile from "../assets/home7.png";
  
@@ -319,73 +319,66 @@ useEffect(() => {
         ============================================================ */
         <div className="w-full">
           {/* ================= DESKTOP VIEW (lg+) ================= */}
-          {isDesktop && (
-          <div className="relative hidden w-full overflow-hidden bg-[#10203f] lg:block lg:h-[min(calc(100vh-100px),46.8vw)]">
-  {/* Desktop Background Image */}
-  <div
-    className="absolute inset-0 z-0 bg-[length:auto_100%] bg-right bg-no-repeat"
-    style={{ backgroundImage: `url("${dekstop}")` }}
-  />
-  {/* Blends the image's left edge into the background colour */}
-    {/* Blends the image's left edge into the background colour */}
-  <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#10203f] from-[14%] to-transparent to-[30%]" />
- 
-  {/* Left Dark Panel Content: ADD THIS LINE BACK */}
-  <div className="relative z-10 flex h-full w-[38.5%] flex-col justify-center pl-[4.1%] pr-[2.8%] pt-[2%] pb-[7%]">
- 
-    {/* Headline */}
-    <h1 className="font-bold leading-[1.16] tracking-tight text-white text-[clamp(1.35rem,min(2.45vw,5vh),2.9rem)]">
-                Plan, Model,
-                <br />
-                Construct and
-                <br />
-                Manage Water
-                <br />
-                <span className="text-[#38bdf8]">Infrastructure</span>
-              </h1>
- 
-              {/* Video Preview Card */}
-              <div
-                onClick={handleWatchFullFilm}
-                className="group relative mt-[6%] aspect-[1.64/1] w-[92%] cursor-pointer overflow-hidden rounded-xl border-2 border-white/85 bg-black shadow-2xl"
-              >
-                <video
-                  ref={videoRef}
-                  className="h-full w-full object-cover"
-                  autoPlay
-                  muted={isMuted}
-                  loop
-                  playsInline
-                  preload="auto"
-                  controls={false}
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  onEnded={() => setIsPlaying(false)}
-                >
-                  <source src={heroVideo2} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
- 
-                {/* Subtle bottom gradient */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
- 
-                {/* Watch full film button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleWatchFullFilm();
-                  }}
-                  className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:scale-[1.03] hover:bg-slate-900"
-                >
-                  <Play size={12} fill="currentColor" />
-                  <span>Watch full film</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          )}
- 
+   {/* ================= DESKTOP VIEW (lg+) ================= */}
+{isDesktop && (
+  <div className="relative hidden w-full overflow-hidden bg-[#10203f] [container-type:size] lg:block lg:h-[min(calc(100vh-100px),46.8vw)]">
+    {/* Desktop background image, with a soft fade on its left edge */}
+    <div className="absolute inset-y-0 right-0 z-0 h-full">
+      <img src={dekstop} alt="" className="block h-full w-auto max-w-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#10203f] to-transparent to-[12%]" />
+    </div>
+
+    {/* Left panel content (cqh = % of the hero's height) */}
+    <div className="relative z-10 flex h-full w-[38.5%] flex-col items-start justify-center pl-[4.1%]">
+      <h1 className="whitespace-nowrap text-[length:7.1cqh] font-bold leading-[1.16] tracking-tight text-white">
+        Plan, Model,
+        <br />
+        Construct and
+        <br />
+        Manage Water
+        <br />
+        <span className="text-[#5cc7ff]">Infrastructure</span>
+      </h1>
+
+      {/* Video preview card */}
+      <div
+        onClick={handleWatchFullFilm}
+        className="group relative mt-[3.6cqh] aspect-video w-[59.2cqh] cursor-pointer overflow-hidden rounded-[2.2cqh] border-2 border-white/85 bg-black shadow-2xl"
+      >
+        <video
+          ref={videoRef}
+          className="h-full w-full object-cover"
+          autoPlay
+          muted={isMuted}
+          loop
+          playsInline
+          preload="auto"
+          controls={false}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => setIsPlaying(false)}
+        >
+          <source src={heroVideo2} type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+
+        {/* Watch full film button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleWatchFullFilm();
+          }}
+          className="absolute bottom-[1.5cqh] left-[1.5cqh] z-20 inline-flex h-[4.7cqh] items-center gap-[1.2cqh] rounded-[1.2cqh] bg-[#10203f] px-[1.9cqh] text-[length:2.1cqh] font-semibold text-white transition hover:scale-[1.03]"
+        >
+          <Play className="h-[1.9cqh] w-[1.9cqh]" fill="currentColor" />
+          <span>Watch full film</span>
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
           {/* ================= MOBILE VIEW (< lg) ================= */}
           {!isDesktop && (
           <div className="relative flex min-h-[560px] w-full items-center overflow-hidden sm:min-h-[640px] lg:hidden">

@@ -9,51 +9,21 @@ import {
 } from "lucide-react";
 
 const navItems = [
-  {
-    label: "Home",
-    path: "/",
-  },
-  {
-    label: "About",
-    path: "/about",
-  },
-  {
-    label: "Engineering Contractors",
-    path: "/contract",
-  },
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
+  { label: "Engineering Contractors", path: "/engineering-contractors" },
   {
     label: "Hydraulic Laboratory",
     dropdown: true,
     subItems: [
-    {
-  label: "Overview",
-  path: "/hydrolic",
-  icon: LayoutDashboard,
-},
-      {
-        label: "Project Showcase",
-        path: "/physical-model-studies",
-        icon: Images,
-      },
-      {
-        label: "Publications",
-        path: "/hydrolicpublications",
-        icon: BookOpen,
-      },
+      { label: "Overview", path: "/hydraulic-laboratory", icon: LayoutDashboard },
+      { label: "Project Showcase", path: "/hydraulic-laboratory/projects", icon: Images },
+      { label: "Publications", path: "/hydraulic-laboratory/publications", icon: BookOpen },
     ],
   },
-  {
-    label: "Aquentra",
-    path: "/toolbox",
-  },
-  {
-    label: "Careers",
-    path: "/careers",
-  },
-  {
-    label: "Admin",
-    path: "/admin",
-  },
+  { label: "Aquentra", path: "/aquentra" },
+  { label: "Careers", path: "/careers" },
+  { label: "Admin", path: "/admin" },
 ];
 
 export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }) {
@@ -109,8 +79,8 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }) {
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="hidden lg:flex items-center gap-7 text-sm">
-        {navItems.map((item) => {
+<nav className="hidden lg:flex shrink-0 items-center gap-4 text-[13px] xl:gap-7 xl:text-sm">
+          {navItems.map((item) => {
           const active = isItemActive(item);
 
           if (item.dropdown) {
