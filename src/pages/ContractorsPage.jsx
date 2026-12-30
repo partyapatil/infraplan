@@ -10,7 +10,7 @@ import {
   Pause,
 } from "lucide-react";
 
-import newcontractorshero from "../assets/fcon.jpg";
+import newcontractorshero from "../assets/finalcon.jpg";
 import ProjectMapSection from "../components/ProjectMapSection";
 
 const contractorImages = import.meta.glob(
@@ -258,8 +258,7 @@ export default function ContractorsPage() {
       {/* =========================================================
           HERO — FULL WIDTH BACKGROUND + LEFT TEXT OVERLAY
       ========================================================= */}
-<section className="relative min-h-[520px] w-full overflow-hidden lg:aspect-[2560/860] lg:min-h-0">        {/* Background Image (con6.jpg) */}
-        <div
+<section className="relative min-h-[520px] w-full overflow-hidden lg:aspect-[2200/860] lg:min-h-0">        <div
           className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: `url("${newcontractorshero}")` }}
         />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { jobsApi } from "../admin/admin/lib/adminApi";
 import heroimg from "../../src/assets/c1.png";
+import CareersHero from "../components/CareersHero";
 
 /* ------------------------------------------------------------------ */
 /*  Config                                                             */
@@ -798,47 +799,7 @@ export default function Careers() {
   return (
     <div className="bg-white text-slate-900">
       {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-slate-900">
-        <img
-          src={heroimg}
-          alt="Infraplan engineering and infrastructure"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/35" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/50 via-transparent to-slate-950/10" />
-
-        <div className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32 lg:py-36">
-          <h1 className="mt-6 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Careers
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-            At Infraplan, engineers, planners, researchers, and innovators work
-            together to shape the future of water infrastructure, engineering,
-            hydraulic research, and technology. Whether you're beginning your
-            career or bringing years of experience, you'll find opportunities
-            to learn, collaborate, and contribute to meaningful projects that
-            strengthen communities and create a more sustainable future.
-          </p>
-
-          <div className="mt-9 flex flex-wrap gap-4">
-            <a
-              href="#openings"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/30 transition hover:bg-blue-700"
-            >
-              Explore Opportunities <Arrow />
-            </a>
-
-            {/* <button
-              type="button"
-              onClick={openGeneral}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
-            >
-              General Application <Arrow />
-            </button> */}
-          </div>
-        </div>
-      </section>
+     <CareersHero />
 
       {/* Openings */}
       <section id="openings" className="bg-slate-50">
